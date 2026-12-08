@@ -30,7 +30,7 @@ function home(){
 }
 function cards(){return '<h1 class="section-title">생활 그림 카드</h1><div class="cards">'+model.cards.map(c=>{
  const n=step[c.id]??0, done=n>=c.steps.length, pictures=['prep','outside','chew','rinse'];
- return '<article class="card"><div class="topline"><h2>'+esc(c.title)+'</h2>'+pill(done?'끝':' '+(n+1)+' / '+c.steps.length)+'</div><div class="lesson-picture">'+art(done?'leaf':c.id==='brush'?(pictures[n]||'brush'):'brush')+'</div><p class="lesson-step">'+(done?'순서를 다 봤어요.':esc(c.steps[n]))+'</p><div class="buttons">'+(n>0&&!done?b('이전','previous',c.id,'quiet'):'')+b(done?'처음부터':n===c.steps.length-1?'다 했어요':'다음 단계','step',c.id,'primary')+'</div></article>'
+ return '<article class="card"><div class="topline"><h2>'+esc(c.title)+'</h2>'+pill(done?'끝':' '+(n+1)+' / '+c.steps.length)+'</div><div class="lesson-picture">'+(c.id==='brush'&&!done&&pictures[n]?'<img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(['거울 앞에서 칫솔에 치약을 준비해요.','아이가 거울을 보며 앞니를 닦아요.','입을 조금 벌려 어금니의 씹는 면을 닦아요.','세면대 옆 컵에 칫솔을 꽂아 정리해요.'][n])+'">':art(done?'leaf':'brush'))+'</div><p class="lesson-step">'+(done?'순서를 다 봤어요.':esc(c.steps[n]))+'</p><div class="buttons">'+(n>0&&!done?b('이전','previous',c.id,'quiet'):'')+b(done?'처음부터':n===c.steps.length-1?'다 했어요':'다음 단계','step',c.id,'primary')+'</div></article>'
  }).join('')+'</div>'}
 const currentWord=()=>page==='voice'?spoken:word;
 function trace(){

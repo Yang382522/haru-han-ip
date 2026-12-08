@@ -1,5 +1,5 @@
-const KEY='little-leaf-v2';
-const files=['./','./index.html','./app.js','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./drawings.svg'];
+const KEY='little-leaf-v3';
+const files=['./','./index.html','./app.js','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./drawings.svg','./brush-1.webp','./brush-2.webp','./brush-3.webp','./brush-4.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('little-leaf-')&&k!==KEY).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
