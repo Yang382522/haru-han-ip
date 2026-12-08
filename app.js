@@ -14,27 +14,11 @@ function bank(){return Math.max(0,earned()-model.spent)}
 function save(note=''){try{localStorage.setItem(key,JSON.stringify(model));announce(note)}catch{announce('이 기기에 저장하지 못했어요. 보호자 모드에서 기록을 백업해 주세요.')}draw()}
 function pill(s){return '<span class="pill">'+esc(s)+'</span>'}
 function b(label,action,id='',klass='',disabled=false){return '<button type="button" class="'+klass+'" data-action="'+action+'" data-id="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
-const menuItems=[
- ['home','스티커북','오늘 할 일을 하고 잎 스티커를 모아요.','leaf'],
- ['cards','생활 그림 카드','양치처럼 익숙한 일을 한 장씩 따라 해요.','brush'],
- ['trace','글씨 연습','낱말을 고르고 손가락으로 따라 써요.','pen'],
- ['voice','말하고 쓰기','내가 말한 낱말을 화면에 띄우고 써봐요.','voice']
-];
 function art(name){return '<svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="./drawings.svg#'+name+'"></use></svg>'}
-function menu(){return '<section class="hero"><div><div class="eyebrow">우리 집 생활 스티커북</div><h1>오늘은 무엇을 해볼까요?</h1><p>하고 싶은 활동을 하나 골라요.</p></div><img src="./icon-192.png" alt=""></section><div class="menu-grid">'+menuItems.map(([id,label,desc,icon])=>'<button class="menu-card theme-'+id+'" data-action="open" data-id="'+id+'">'+art(icon)+'<span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'}
-function home(){
- const balance=bank(), today=model.days[day()]??{};
- return '<section class="hero"><div><div class="eyebrow">오늘의 첫 페이지</div><h1>하루에 한 잎씩</h1><p>오늘 할 일을 스스로 해봐요.</p></div><img src="./icon-192.png" alt=""></section><div class="layout"><section class="panel vstack"><h2>오늘 할 일</h2>'+model.missions.map(m=>{
- const st=today[m.id], label=st==='pending'?'보호자 확인 중':st?'오늘 완료했어요':'다 했어요';
- return '<article class="mission"><div class="topline"><h3>'+esc(m.title)+'</h3>'+pill(m.sticker?'스티커 1장':'보상 없이')+'</div>'+(m.text?'<p class="muted">'+esc(m.text)+'</p>':'')+b(label,'complete',m.id,st?'quiet':'primary',!!st)+'</article>'}).join('')+'</section><section class="panel"><div class="topline"><h2>내 스티커북</h2>'+pill(balance+' / '+model.goal+'장')+'</div><div class="grid" aria-label="모은 스티커 '+balance+'장">'+Array.from({length:model.goal},(_,i)=>'<span class="slot '+(i<balance?'full':'')+'" aria-hidden="true">'+(i<balance?'❧':i+1)+'</span>').join('')+'</div><p><strong>'+esc(model.reward)+'</strong></p><p class="muted small">'+(balance>=model.goal?'보상을 받을 수 있어요! 보호자에게 알려주세요.':'스티커 '+(model.goal-balance)+'장을 더 모으면 돼요.')+'</p></section></div>';
-}
-function cards(){return '<h1 class="section-title">생활 그림 카드</h1><div class="cards">'+model.cards.map(c=>{
- const n=step[c.id]??0, done=n>=c.steps.length, pictures=['prep','outside','chew','rinse'];
- return '<article class="card"><div class="topline"><h2>'+esc(c.title)+'</h2>'+pill(done?'끝':' '+(n+1)+' / '+c.steps.length)+'</div><div class="lesson-picture">'+(c.id==='brush'&&!done&&pictures[n]?'<img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(['거울 앞에서 칫솔에 치약을 준비해요.','아이가 거울을 보며 앞니를 닦아요.','입을 조금 벌려 어금니의 씹는 면을 닦아요.','세면대 옆 컵에 칫솔을 꽂아 정리해요.'][n])+'">':art(done?'leaf':'brush'))+'</div><p class="lesson-step">'+(done?'순서를 다 봤어요.':esc(c.steps[n]))+'</p><div class="buttons">'+(n>0&&!done?b('이전','previous',c.id,'quiet'):'')+b(done?'처음부터':n===c.steps.length-1?'다 했어요':'다음 단계','step',c.id,'primary')+'</div></article>'
- }).join('')+'</div>'}
-const currentWord=()=>page==='voice'?spoken:word;
+const mode=()=>page==='detail'?getCurrent()?.kind:page;
+const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){
- const isVoice=page==='voice';
+ const isVoice=mode()==='voice';
  const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets">'+['나무','바다','사과','하늘'].map(w=>b(w,'choose',w,'quiet')).join('')+'</div>';
  return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
 }
@@ -49,11 +33,11 @@ function say(){
  msg.textContent='기기 내 한국어 인식을 확인하고 있어요.';
  const settings={langs:['ko-KR'],processLocally:true};
  R.available(settings).then(status=>{
-  if(page!=='voice'||!msg.isConnected)return;
+  if(mode()!=='voice'||!msg.isConnected)return;
   if(status!=='available'){msg.textContent='이 기기의 바로 듣기는 준비되지 않았어요. 키보드의 마이크를 눌러 말해 보세요.';return}
   const r=new R();r.lang='ko-KR';r.processLocally=true;r.interimResults=false;r.maxAlternatives=1;voiceRun=r;
   r.onstart=()=>{msg.textContent='듣고 있어요. 낱말 하나를 말해 주세요.'};
-  r.onresult=e=>{if(page!=='voice'||!field.isConnected)return;field.value=e.results[0][0].transcript.trim().slice(0,12);field.oninput();msg.textContent='받아 적은 낱말이에요. 이제 손가락으로 써봐요.'};
+  r.onresult=e=>{if(mode()!=='voice'||!field.isConnected)return;field.value=e.results[0][0].transcript.trim().slice(0,12);field.oninput();msg.textContent='받아 적은 낱말이에요. 이제 손가락으로 써봐요.'};
   r.onerror=()=>{msg.textContent='바로 듣기가 안 됐어요. 입력칸의 키보드 마이크를 써 보세요.'};
   r.onend=()=>{voiceRun=null};
   try{r.start()}catch{voiceRun=null;msg.textContent='키보드의 마이크 버튼으로 말해 보세요.'}
@@ -63,8 +47,8 @@ function fld(label,h){return '<label class="field">'+label+h+'</label>'}
 function missionForm(m={}){return '<form data-form="mission" data-id="'+esc(m.id??'')+'">'+fld('이름','<input name="title" required maxlength="50" value="'+esc(m.title)+'">')+fld('안내 문구','<input name="text" maxlength="120" value="'+esc(m.text)+'">')+'<label><input type="checkbox" name="sticker" '+(m.sticker?'checked':'')+'> 완료 확인 후 스티커 지급</label><div class="buttons"><button type="submit">저장</button>'+(m.id&&model.missions.length>1?b('이 항목 삭제','delete-mission',m.id,'quiet'):'')+'</div></form>'}
 function cardForm(c={}){return '<form data-form="card" data-id="'+esc(c.id??'')+'">'+fld('카드 이름','<input name="title" required maxlength="50" value="'+esc(c.title)+'">')+fld('순서 (한 줄에 한 단계)','<textarea name="steps" required maxlength="900">'+esc(c.steps?.join('\n'))+'</textarea>')+'<div class="buttons"><button type="submit">저장</button>'+(c.id&&model.cards.length>1?b('이 카드 삭제','delete-card',c.id,'quiet'):'')+'</div></form>'}
 function parent(){
- const pending=[];for(const [d,row] of Object.entries(model.days).sort(([a],[b])=>b.localeCompare(a)))for(const [id,s] of Object.entries(row))if(s==='pending'){const m=model.missions.find(x=>x.id===id);if(m)pending.push('<div class="mission"><strong>'+esc(m.title)+'</strong><small>'+d+'</small><div class="buttons">'+b('확인하고 스티커 주기','approve',d+':'+id,'primary')+b('되돌리기','undo',d+':'+id,'quiet')+'</div></div>')}
- return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid"><section class="panel vstack"><h2>완료 확인</h2>'+(pending.join('')||'<p class="muted">확인할 미션이 없어요.</p>')+'</section><section class="panel"><h2>스티커와 보상</h2><form data-form="reward">'+fld('목표 스티커 수','<input type="number" name="goal" min="1" max="40" required value="'+model.goal+'">')+fld('보상 문구','<input name="reward" required maxlength="70" value="'+esc(model.reward)+'">')+'<div class="buttons"><button type="submit">보상 설정 저장</button>'+b('보상 사용하기','redeem','','quiet',bank()<model.goal)+'</div></form></section><div class="layout"><section class="panel"><h2>습관 편집</h2>'+model.missions.map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>카드 편집</h2>'+model.cards.map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section></div>'
+ const pending=[];for(const [d,row] of Object.entries(model.days).sort(([a],[b])=>b.localeCompare(a)))for(const [id,s] of Object.entries(row))if(s==='pending'){const m=byId(id);if(m)pending.push('<div class="mission"><strong>'+esc(m.title)+'</strong><small>'+d+'</small><div class="buttons">'+b('확인하고 스티커 주기','approve',d+':'+id,'primary')+b('되돌리기','undo',d+':'+id,'quiet')+'</div></div>')}
+ return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid">'+catalogSetup()+'<section class="panel vstack"><h2>완료 확인</h2>'+(pending.join('')||'<p class="muted">확인할 미션이 없어요.</p>')+'</section><section class="panel"><h2>스티커와 보상</h2><form data-form="reward">'+fld('목표 스티커 수','<input type="number" name="goal" min="1" max="40" required value="'+model.goal+'">')+fld('보상 문구','<input name="reward" required maxlength="70" value="'+esc(model.reward)+'">')+'<div class="buttons"><button type="submit">보상 설정 저장</button>'+b('보상 사용하기','redeem','','quiet',bank()<model.goal)+'</div></form></section><div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
 }
 function traceInit(){
  const canvas=view.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -74,13 +58,15 @@ function traceInit(){
  canvas.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;canvas.setPointerCapture(id);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()};
  canvas.onpointermove=e=>{if(id!==e.pointerId)return;ctx.lineTo(...pos(e));ctx.stroke()};
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(id===e.pointerId)id=null};
- const field=$('#word'),guide=view.querySelector('.guide');const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(18vw, '+Math.floor(canvas.clientWidth/Math.max(2,[...currentWord()].length)*.86)+'px, 155px)'};fit();field.oninput=()=>{if(page==='voice')spoken=field.value;else word=field.value;fit();reset()};
+ const field=$('#word'),guide=view.querySelector('.guide');const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(18vw, '+Math.floor(canvas.clientWidth/Math.max(2,[...currentWord()].length)*.86)+'px, 155px)'};fit();field.oninput=()=>{if(mode()==='voice')spoken=field.value;else word=field.value;fit();reset()};
 }
 function draw(){
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  $('#parentBtn').textContent=page==='parent'?'아이 화면':'보호자 모드';
- view.innerHTML=({menu,home,cards,trace,voice:trace,parent})[page]();
- if(page==='trace'||page==='voice')traceInit();
+ view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent})[page]();
+ $('#backGroup').hidden=page!=='detail';
+ if(page==='detail'&&['trace','voice'].includes(mode()))traceInit();
+ if(page==='parent')catalogInit();
  if(page==='parent')$('#backup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error();const data=validate(JSON.parse(await file.text()));if(confirm('지금 기록을 백업 파일의 내용으로 바꿀까요?')){model=data;step={};save('백업을 복원했어요.')}}catch{announce('이 파일은 하루 한 잎 백업으로 읽을 수 없어요.')}};
 }
 function validate(s){
@@ -90,20 +76,20 @@ function validate(s){
  const list=(a,check)=>Array.isArray(a)&&a.length>0&&a.length<=100&&a.every(x=>x&&code(x.id)&&check(x))&&new Set(a.map(x=>x.id)).size===a.length;
  if(!s||s.v!==1||!int(s.goal,1,40)||!int(s.spent,0,100000)||!txt(s.reward,70)||!list(s.missions,m=>txt(m.title,50)&&txt(m.text,120)&&typeof m.sticker==='boolean')||!list(s.cards,c=>txt(c.title,50)&&Array.isArray(c.steps)&&c.steps.length>0&&c.steps.length<=12&&c.steps.every(x=>txt(x,900)))||!s.days||Array.isArray(s.days)||typeof s.days!=='object')throw Error('bad backup');
  for(const [d,row] of Object.entries(s.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!row||Array.isArray(row)||typeof row!=='object')throw Error('bad history');for(const [id,st] of Object.entries(row))if(!code(id)||!['done','pending','sticker'].includes(st))throw Error('bad record')}
- return s;
+ const clean={};
+ if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker}
+ s.catalog=clean;return s;
 }
 function go(p){if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
+$('#backGroup').onclick=()=>go('group');
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
 $('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');
 view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
- if(a==='open'&&menuItems.some(x=>x[0]===id)){go(id);return}
- if(a==='speak'&&page==='voice'){say();return}
- if(a==='choose'&&page==='trace'){word=id;draw();return}
- if(a==='previous'){step[id]=Math.max(0,(step[id]??0)-1);draw();return}
- if(a==='complete'){const m=model.missions.find(x=>x.id===id);if(m&&!logFor()[id]){logFor()[id]=m.sticker?'pending':'done';save(m.sticker?'보호자 확인을 기다리고 있어요.':'오늘 할 일을 마쳤어요.')}return}
- if(a==='step'){const c=model.cards.find(x=>x.id===id);const n=step[id]??0;step[id]=n>=c.steps.length?0:n+1;draw();return}
+ if(onJourney(a,id))return;
+ if(a==='speak'&&mode()==='voice'){say();return}
+ if(a==='choose'&&mode()==='trace'){word=id;draw();return}
  if(a==='wipe'){traceInit();return}
  if(page!=='parent')return;
  if(a==='approve'||a==='undo'){const [d,k]=id.split(':');const row=model.days[d];if(row?.[k]==='pending'){if(a==='approve')row[k]='sticker';else delete row[k];save(a==='approve'?'스티커 1장을 붙였어요.':'확인 요청을 취소했어요.')}return}
@@ -125,4 +111,4 @@ view.addEventListener('submit',e=>{
  save('저장했어요.');
 });
 draw();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offline').textContent='오프라인 준비 완료'}).catch(()=>{$('#offline').textContent='오프라인 준비를 못 했어요. 연결 후 다시 열어 주세요.'})}else $('#offline').textContent='이 브라우저는 오프라인 설치를 지원하지 않아요.';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
