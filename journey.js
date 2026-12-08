@@ -1,5 +1,5 @@
 'use strict';
-let chosenGroup='',chosenId='',cursor=0,answered=false,feedback='',parentGroup='habits',libraryFilter='',counted=[],serving=0;
+let chosenGroup='',chosenId='',cursor=0,answered=false,feedback='',parentGroup='habits',libraryFilter='',counted=[],placed=[],selected=-1;
 const baseIds=new Set(ACTIVITIES.map(a=>a.id));
 function items(){return ACTIVITIES.concat(model.missions.filter(a=>!baseIds.has(a.id)).map(a=>({...a,group:'habits',intro:a.text,steps:[a.text||'보호자와 함께 해봐요.'],kind:'steps',reward:a.sticker,legacy:true})),model.cards.filter(a=>!baseIds.has(a.id)).map(a=>({...a,group:'habits',kind:'steps',intro:'우리 집 생활 카드',legacy:true})))}
 function prefs(){
@@ -17,65 +17,42 @@ function chip(s){return pill(s)}
 function startPanel(title,sub,label='오늘은'){return '<section class="hero section-hero"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></section>'}
 function catalogHome(){
  const all=items(), active=all.filter(isOn);
- return '<section class="hero"><div><div class="eyebrow">우리 집 유치원 준비</div><h1>오늘은 무엇을 해볼까요?</h1><p>하나만 골라 천천히 해봐요.</p></div><img src="./icon-192.png" alt=""></section><div class="menu-grid">'+GROUPS.filter(g=>active.some(a=>a.group===g.id)).map(g=>{
-  const n=active.filter(a=>a.group===g.id).length;
-  return '<button class="menu-card tone-'+g.tone+'" data-action="group" data-id="'+g.id+'">'+art(g.icon)+'<span><strong>'+esc(g.name)+'</strong><small>'+esc(g.sub)+'</small></span><span class="count-chip" aria-label="활동 '+n+'개">'+n+'</span></button>'
+ return '<section class="landing"><div class="landing-copy"><div class="eyebrow">하루를 그림처럼</div><h1>오늘, 뭐 해볼까?</h1><p>초록이와 우리 집 하루를 시작해요.</p></div>'+picture('story')+'</section><div class="shelf-heading"><h2>놀이 고르기</h2></div><div class="menu-grid">'+GROUPS.filter(g=>active.some(a=>a.group===g.id)).map((g,index)=>{
+  return '<button class="menu-card illustrated tone-'+g.tone+'" data-action="group" data-id="'+g.id+'">'+picture(COVER[g.id])+'<span class="card-copy"><strong>'+esc(g.name)+'</strong><small>'+esc(g.sub)+'</small></span><span class="card-arrow" aria-hidden="true">›</span></button>'
  }).join('')+'</div>'+(active.length?'':'<section class="panel"><p>보이는 활동이 없어요. 보호자 모드에서 활동을 골라 주세요.</p></section>')+
  '<button class="album-peek" data-action="album">'+art('leaf')+'<span><strong>내 스티커북</strong><small>지금 모은 스티커 '+bank()+'장</small></span><span class="pill">'+bank()+' / '+model.goal+'</span></button>';
 }
 function listView(){
  const g=gi(chosenGroup);if(!g)return catalogHome();
  const available=items().filter(a=>a.group===g.id&&isOn(a));
- return startPanel(g.name,g.sub,'활동 고르기')+'<div class="activity-grid">'+available.map(a=>{
-  const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':isReward(a)?'스티커 1장':a.together?'보호자와 함께':a.kind==='quiz'?'화면 놀이':'';
-  return '<button class="activity-card tone-'+g.tone+'" data-action="activity" data-id="'+esc(a.id)+'"><span><strong>'+esc(a.title)+'</strong><small>'+esc(a.intro)+'</small></span>'+(badge?chip(badge):'')+'</button>'
+ return '<section class="shelf-banner tone-'+g.tone+'"><div class="eyebrow">활동 고르기</div><h1>'+esc(g.name)+'</h1><p>'+esc(g.sub)+'</p></section><div class="activity-grid">'+available.map(a=>{
+  const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':isReward(a)?'스티커 1장':a.together?'보호자와 함께':'';
+  return '<button class="activity-card illustrated tone-'+g.tone+'" data-action="activity" data-id="'+esc(a.id)+'">'+(COVER[a.id]?picture(COVER[a.id]):'<div class="motif" aria-hidden="true">'+(a.group==='safety'?'✦':'❧')+'</div>')+'<span class="card-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(a.intro)+'</small>'+(badge?chip(badge):'')+'</span></button>'
  }).join('')+'</div>';
 }
 function getCurrent(){return byId(chosenId)}
-function resetRound(){answered=false;feedback='';counted=[];serving=0}
+function resetRound(){answered=false;feedback='';counted=[];placed=[];selected=-1}
 function completeActivity(a){if(!logFor()[a.id]){logFor()[a.id]=isReward(a)?'pending':'done';save(isReward(a)?'보호자에게 확인을 부탁해요.':'오늘 활동을 해봤어요!')}else draw()}
 function ready(a){
  const s=statusOf(a);
  return s==='pending'?'<p class="task-done">보호자 확인을 기다리고 있어요.</p>':s?'<p class="task-done">오늘 해봤어요!</p>':b('다 했어요','finish',a.id,'primary')
 }
-const dinoLines=[
- ['안녕! 나는 초록이야. 물가에 갈 때는 꼭 보호자 바로 옆에 있어요.', '물가에서는 보호자 옆에 있어요.'],
- ['물에 들어가기 전에는 보호자에게 먼저 물어봐요. 같이 들어가도 돼요?', '같이 들어가도 돼요?'],
- ['젖은 바닥은 미끄러워요. 수영장에서는 뛰지 말고 걸어요.', '수영장에서는 걸어요.']
-];
-let dinoToken=0, dinoSpeaking=false;
-function stopDino(){
- if(!dinoSpeaking)return;
- dinoToken++;dinoSpeaking=false;
- try{window.speechSynthesis?.cancel()}catch{}
-}
-function dinoVoice(){
- const [line]=dinoLines[cursor]??[], status=$('#dino-status'), art=$('.dino-picture');
- if(!line||!status)return;
- const synth=window.speechSynthesis;
- if(!synth||!window.SpeechSynthesisUtterance){status.textContent='이 기기에서는 소리로 읽을 수 없어요. 보호자와 문장을 읽어 보세요.';return}
- stopDino();const token=++dinoToken;
- const utter=new window.SpeechSynthesisUtterance(line);
- utter.lang='ko-KR';utter.rate=.86;utter.pitch=1.18;
- const korean=synth.getVoices().filter(v=>/^ko([_-]|$)/i.test(v.lang));
- utter.voice=korean.find(v=>v.localService)||korean[0]||null;
- dinoSpeaking=true;
- utter.onstart=()=>{if(token===dinoToken&&status.isConnected){status.textContent='초록이가 읽고 있어요.';art?.classList.add('dino-speaking')}};
- utter.onend=()=>{if(token===dinoToken&&status.isConnected){dinoSpeaking=false;status.textContent='이제 짧은 문장을 따라 말해 봐요.';art?.classList.remove('dino-speaking')}};
- utter.onerror=()=>{if(token===dinoToken&&status.isConnected){dinoSpeaking=false;status.textContent='이 기기에서 읽어주기를 재생하지 못했어요. 보호자와 읽어 봐요.';art?.classList.remove('dino-speaking')}};
- try{synth.speak(utter)}catch{utter.onerror()}
-}
 function dinoPanel(n){
- return '<section class="dino-guide"><div>'+b('초록이 말 듣기','dino-speak','','primary')+'<p id="dino-status" class="muted small" role="status"></p></div><p class="echo-card"><small>따라 말해요</small><strong>'+esc(dinoLines[n][1])+'</strong></p></section>'
+ return '<p class="echo-card"><small>초록이를 따라 말해요</small><strong>'+esc(dinoLines[n][1])+'</strong></p>';
 }
 function illustratedStep(a,n){
- if(a.id==='pool'&&dinoLines[n])return '<div class="lesson-picture dino-picture"><img class="story-picture" src="./pool-dino.webp" alt="세면장 입구에서 손을 흔드는 초록색 아기 공룡 초록이"></div>';
-
- if(a.gallery&&n<a.steps.length){
+ if(a.id==='pool'&&dinoLines[n])return '<div class="lesson-picture dino-picture">'+picture('pool','손을 흔드는 초록색 아기 공룡 초록이')+'</div>';
+ if(a.gallery){
   const alts=['거울 앞에서 칫솔에 치약을 준비하는 아이','세면대 거울을 보며 앞니를 닦는 아이','어금니 쪽을 닦는 아이','칫솔을 컵에 세워 두는 아이'];
   return '<div class="lesson-picture"><img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(alts[n])+'"></div>';
  }
- return '<div class="step-paper tone-'+gi(a.group).tone+'">'+art(gi(a.group).icon)+'<span aria-hidden="true">'+(n+1)+'</span></div>';
+ if(a.group==='habits'&&COVER[a.id])return '<div class="lesson-picture">'+picture(COVER[a.id],a.title)+'</div>';
+ if(COVER[a.id])return '<div class="lesson-picture wide-story">'+picture(COVER[a.id],a.title)+'</div>';
+ return '';
+}
+function travelPrompt(){
+ const a=getCurrent();
+ if(a)readLine(voiceLine(a,cursor));
 }
 function detailView(){
  const a=getCurrent();if(!a||!isOn(a))return listView();
@@ -87,27 +64,76 @@ function detailView(){
  let content='';
  if(isQuiz){
   const current=a.rounds[cursor], servingGame=current.visual.startsWith('plate:');
-  const controls=servingGame?'<div class="answer-grid">'+b('하나 담기','serve','','quiet',answered||serving>=6)+b('하나 빼기','unserve','','quiet',answered||serving===0)+b('확인','check-plate','','quiet',answered||serving===0)+'</div>':'<div class="answer-grid">'+current.choices.map((x,i)=>b(x,'answer',String(i),'quiet',answered)).join('')+'</div>';
-  content='<h2>'+esc(current.prompt)+'</h2>'+visual(current.visual)+controls+'<p class="quiz-note" role="status">'+esc(feedback||' ')+'</p>'+
+  const controls=servingGame?'':answers(current);
+  content='<div class="lesson-heading"><h2>'+esc(current.prompt)+'</h2>'+listen()+'</div>'+visual(current.visual)+controls+'<p class="quiz-note" role="status">'+esc(feedback||' ')+'</p>'+
   (answered?'<div class="buttons">'+b(cursor===length-1?'마치기':'다음 문제','forward','','primary')+'</div>':'');
  }else{
-  content=illustratedStep(a,cursor)+'<h2 class="child-step">'+esc(a.steps[cursor])+'</h2>'+(a.id==='pool'?dinoPanel(cursor):'')+'<div class="buttons">'+(cursor?b('이전','previous-step','','quiet'):'')+(cursor===length-1?b('다 했어요','finish-steps',a.id,'primary'):b('다음','forward','','primary'))+'</div>';
+  content=illustratedStep(a,cursor)+'<div class="lesson-heading"><h2 class="child-step">'+esc(a.steps[cursor])+'</h2>'+listen(a.id==='pool'?'초록이 말 듣기':'다시 듣기')+'</div>'+(a.id==='pool'?dinoPanel(cursor):'')+'<div class="buttons">'+(cursor?b('이전','previous-step','','quiet'):'')+(cursor===length-1?b('다 했어요','finish-steps',a.id,'primary'):b('다음','forward','','primary'))+'</div>';
  }
- return title+'<section class="panel activity-detail">'+content+'</section>';
+ return title+'<section class="panel activity-detail '+(a.group==='math'?'math-stage':'story-stage')+'">'+content+'</section>';
 }
 function shapeArt(s){const names={circle:'동그라미',triangle:'세모',square:'네모','?':'빈자리'};return '<span role="img" aria-label="'+names[s]+'" class="shape-icon '+(s==='?'?'missing':s)+'">'+(s==='?'?'<span>?</span>':'')+'</span>'}
+const apple='<svg class="apple" viewBox="0 0 80 80" aria-hidden="true"><path fill="#56845a" d="M42 22C43 9 59 8 65 11c-3 11-12 16-23 11Z"/><path stroke="#67482f" stroke-width="4" stroke-linecap="round" fill="none" d="M40 25c2-8-1-13-6-18"/><path fill="#c3523f" d="M40 25C18 11 7 28 11 47c3 16 14 27 23 25 4-1 6-2 9-2 6 1 9 4 16-1 11-8 17-28 9-39-6-10-17-10-28-5Z"/><path fill="#e67e59" d="M21 42c-2-5 3-14 9-13 4 1 0 6-3 10s-4 6-6 3Z"/><path fill="#a53731" d="M66 41c0 12-9 24-16 26 7-9 9-19 8-23Z" opacity=".54"/></svg>';
+const SHAPES={'동그라미':'circle','세모':'triangle','네모':'square'};
+function answers(r){
+ return '<div class="answer-grid polished-answers">'+r.choices.map((x,i)=>{
+  const answerShape=SHAPES[x];
+  return '<button type="button" class="quiet" data-action="answer" data-id="'+i+'" '+(answered?'disabled':'')+'>'+(answerShape?shapeArt(answerShape).replace('role="img"','aria-hidden="true"'):'')+esc(x)+'</button>';
+ }).join('')+'</div>';
+}
 function fruits(n,tap=false){return Array.from({length:Number(n)},(_,i)=>{
  const mark=counted.indexOf(i)+1;
- return tap?'<button class="berry berry-touch" type="button" data-action="count-fruit" data-id="'+i+'" aria-label="'+(i+1)+'번째 열매 짚기" aria-pressed="'+(mark>0)+'">'+(mark||'')+'</button>':'<span class="berry" aria-hidden="true"></span>';
+ return tap?'<button class="fruit-button count-apple" type="button" data-action="count-fruit" data-id="'+i+'" aria-label="'+(i+1)+'번째 사과 짚기" aria-pressed="'+(mark>0)+'">'+apple+(mark?'<span class="fruit-number">'+mark+'</span>':'')+'</button>':'<span class="fruit-token" aria-hidden="true">'+apple+'</span>';
 }).join('')}
+function basket(target){
+ const options=Array.from({length:6},(_,i)=>'<div class="orchard-cell">'+(placed.includes(i)?'':'<button class="fruit-button move-fruit '+(selected===i?'picked':'')+'" data-fruit="'+i+'" data-action="select-fruit" data-id="'+i+'" aria-label="'+(i+1)+'번째 사과 고르기" aria-pressed="'+(selected===i)+'" '+(answered?'disabled':'')+'>'+apple+'</button>')+'</div>').join('');
+ const inside=placed.map((i,n)=>'<button class="fruit-button return-fruit" data-action="remove-fruit" data-id="'+i+'" aria-label="'+(n+1)+'번째 사과 빼기" '+(answered?'disabled':'')+'>'+apple+'</button>').join('');
+ return '<div class="market"><div class="order-ticket" aria-label="주문 사과 '+target+'개"><span>오늘의 주문</span><strong>'+target+'</strong><span>개</span></div><div class="orchard-block"><div class="orchard-source" aria-label="옮길 사과">'+options+'</div><p>사과를 잡고 바구니로 옮겨요.</p></div><div class="drop-basket" role="group" aria-label="사과 바구니, '+placed.length+'개"><button class="drop-target" type="button" data-action="drop-fruit" aria-label="고른 사과를 바구니에 넣기" '+(answered?'disabled':'')+'></button><div class="basket-apples">'+inside+'</div>'+(inside?'':'<span class="basket-empty" aria-hidden="true">여기에 담아요</span>')+'</div><div class="market-bottom"><span aria-live="polite">'+placed.length+'개 담았어요</span>'+b('다 담았어요','check-plate','','primary',answered||!placed.length)+'</div></div>';
+}
 function visual(v){
  if(!v)return '';
  const [t,...p]=v.split(':');
- if(t==='fruit')return '<div class="visual-row" aria-label="열매 그림">'+fruits(p[0],true)+'</div><p class="small muted counted" aria-live="polite">'+(counted.length?'짚은 열매 '+counted.length+'개':'열매를 하나씩 눌러 보세요.')+'</p>';
- if(t==='plate')return '<div class="visual-row plate-demo"><span class="number-card">'+p[0]+'</span><span class="empty-plate serving" aria-label="열매 '+serving+'개">'+fruits(serving)+'</span></div>';
- if(t==='compare')return '<div class="visual-row dual-plates"><span aria-label="왼쪽 '+p[0]+'개">'+fruits(p[0])+'</span><span aria-label="오른쪽 '+p[1]+'개">'+fruits(p[1])+'</span></div>';
- const s=t==='shapes'?['circle','triangle','square']:[...p,'?'];
- return '<div class="visual-row">'+s.map(shapeArt).join('')+'</div>';
+ if(t==='fruit')return '<div class="count-board"><div class="visual-row" aria-label="사과 그림">'+fruits(p[0],true)+'</div><p class="small counted" aria-live="polite">'+(counted.length?'짚은 사과 '+counted.length+'개':'사과를 하나씩 눌러 보세요.')+'</p></div>';
+ if(t==='plate')return basket(Number(p[0]));
+ if(t==='compare')return '<div class="visual-row dual-plates"><div class="compare-tray" aria-label="왼쪽 '+p[0]+'개">'+fruits(p[0])+'</div><div class="compare-tray" aria-label="오른쪽 '+p[1]+'개">'+fruits(p[1])+'</div></div>';
+ if(t==='words'){const x={butterfly:'🦋',apple:'🍎',grapes:'🍇',wind:'🍃'};return '<div class="visual-row word-picture">'+p.map(i=>'<span aria-hidden="true">'+x[i]+'</span>').join('')+'</div>'}
+ const shapes=t==='shapes'?['circle','triangle','square']:[...p,'?'];
+ return '<div class="visual-row shape-board">'+shapes.map(shapeArt).join('')+'</div>';
+}
+function moveApple(i){
+ if(answered||i<0||i>=6||placed.includes(i))return;
+ placed.push(i);selected=-1;feedback='';draw();readLine(soundText[8+placed.length]);
+}
+let grab=null;
+function basketInit(){
+ const market=$('.market');if(!market)return;
+ market.addEventListener('pointerdown',e=>{
+  const btn=e.target.closest('[data-fruit]');if(!btn||btn.disabled||!e.isPrimary||e.button!==0)return;
+  grab={button:btn,id:e.pointerId,i:Number(btn.dataset.fruit),x:e.clientX,y:e.clientY,ghost:null};
+  btn.setPointerCapture(e.pointerId);
+ });
+ market.addEventListener('pointermove',e=>{
+  if(!grab||grab.id!==e.pointerId)return;
+  if(!grab.ghost&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<8)return;
+  if(!grab.ghost){
+   grab.ghost=document.createElement('div');grab.ghost.className='fruit-ghost';grab.ghost.innerHTML=apple;document.body.append(grab.ghost);grab.button.classList.add('lifting');
+  }
+  grab.ghost.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
+  market.querySelector('.drop-basket').classList.toggle('hover-drop',!!document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-basket'));
+ });
+ const end=(e,cancel)=>{
+  if(!grab||grab.id!==e.pointerId)return;
+  const g=grab;grab=null;
+  g.ghost?.remove();g.button.classList.remove('lifting');
+  market.querySelector('.drop-basket').classList.remove('hover-drop');
+  if(g.ghost){
+   market.classList.add('just-dragged');setTimeout(()=>market.classList.remove('just-dragged'),0);
+   if(!cancel&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-basket'))moveApple(g.i);
+  }
+ };
+ market.addEventListener('pointerup',e=>end(e,false));
+ market.addEventListener('pointercancel',e=>end(e,true));
+ market.addEventListener('lostpointercapture',e=>end(e,true));
 }
 function albumView(){
  const n=bank();
@@ -134,36 +160,39 @@ function catalogInit(){
  list.onchange=update;
 }
 function onJourney(action,id){
- if(action==='dino-speak'){dinoVoice();return true}
+ if(action==='narrate'){readLine(voiceLine(getCurrent(),cursor),true);return true}
  if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
  if(action==='group'||action==='back-group'){if(gi(id)){chosenGroup=id;go('group')}return true}
  if(action==='album'){go('album');return true}
  if(action==='activity'){
-  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;chosenGroup=a.group;cursor=0;resetRound();go('detail')}return true
+  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;chosenGroup=a.group;cursor=0;resetRound();go('detail');travelPrompt()}return true
  }
- if(action==='restart'){cursor=0;resetRound();draw();return true}
- if(action==='previous-step'){cursor=Math.max(0,cursor-1);draw();return true}
+ if(action==='restart'){cursor=0;resetRound();draw();travelPrompt();return true}
+ if(action==='previous-step'){cursor=Math.max(0,cursor-1);draw();travelPrompt();return true}
  if(action==='answer'){
   const a=getCurrent(), r=a?.rounds?.[cursor];if(!r||answered)return true;
-  answered=Number(id)===r.answer;feedback=answered?'찾았어요!':r.hint;draw();return true
+  answered=Number(id)===r.answer;feedback=answered?'찾았어요!':r.hint;draw();readLine(answered?soundText[a.id==='sounds'?16:2]:r.hint);return true
  }
  if(action==='count-fruit'){
   const i=Number(id),a=getCurrent(),r=a?.rounds?.[cursor];
-  if(r?.visual.startsWith('fruit:')&&i>=0&&i<Number(r.visual.split(':')[1])&&!counted.includes(i)){counted.push(i);draw();view.querySelector('[data-action="count-fruit"][data-id="'+i+'"]')?.focus()}return true
+  if(r?.visual.startsWith('fruit:')&&i>=0&&i<Number(r.visual.split(':')[1])&&!counted.includes(i)){counted.push(i);draw();readLine(soundText[8+counted.length]);view.querySelector('[data-action="count-fruit"][data-id="'+i+'"]')?.focus()}return true
  }
- if(['serve','unserve','check-plate'].includes(action)){
-  const r=getCurrent()?.rounds?.[cursor];if(!r?.visual.startsWith('plate:')||answered)return true;
+ if(['select-fruit','drop-fruit','remove-fruit','check-plate'].includes(action)){
+  const r=getCurrent()?.rounds?.[cursor];if(!r?.visual.startsWith('plate:')||answered||$('.market.just-dragged'))return true;
+  if(action==='select-fruit'){selected=selected===Number(id)?-1:Number(id);draw();if(selected>=0)$('[data-action="select-fruit"][data-id="'+selected+'"]')?.focus();return true}
+  if(action==='drop-fruit'){if(selected<0){readLine(soundText[14]);return true}moveApple(selected);$('[data-action="check-plate"]')?.focus();return true}
+  if(action==='remove-fruit'){placed=placed.filter(x=>x!==Number(id));feedback='';draw();return true}
+  if(!placed.length)return true;
   const target=Number(r.visual.split(':')[1]);
-  if(action==='serve')serving=Math.min(6,serving+1);else if(action==='unserve')serving=Math.max(0,serving-1);
-  else{answered=serving===target;feedback=answered?'딱 맞게 담았어요!':serving<target?'조금 더 담아 볼까요?':'조금 덜어 볼까요?'}
-  draw();return true
+  answered=placed.length===target;feedback=soundText[answered?4:placed.length<target?5:6];draw();readLine(feedback);
+  return true
  }
  if(action==='finish-steps'){
-  const a=getCurrent();if(a?.kind==='steps'&&a.id===id&&cursor===a.steps.length-1){cursor+=1;completeActivity(a)}return true
+  const a=getCurrent();if(a?.kind==='steps'&&a.id===id&&cursor===a.steps.length-1){cursor+=1;completeActivity(a);readLine(soundText[isReward(a)?15:7])}return true
  }
  if(action==='forward'){
   const a=getCurrent();if(!a||(a.kind==='quiz'&&!answered))return true;
-  cursor+=1;resetRound();draw();return true
+  cursor+=1;resetRound();draw();if(a.kind==='quiz'&&cursor===a.rounds.length){completeActivity(a);readLine(soundText[7])}else travelPrompt();return true
  }
  if(action==='finish'){
   const a=byId(id);if(!a||!isOn(a))return true;
@@ -171,7 +200,7 @@ function onJourney(action,id){
  }
  if(page==='parent'&&(action==='preset'||action==='all-on')){
   if(!confirm(action==='preset'?'아이 화면에 입학 준비 추천 활동만 보이도록 바꿀까요? 기록은 유지됩니다.':'모든 활동을 다시 표시할까요?'))return true;
-  const more=new Set(['count','compare','story','trace','turn','freeze','nature','pool']);
+  const more=new Set(['count','compare','story','trace','turn','pool']);
   for(const a of items())prefs()[a.id]={...pref(a.id),show:action==='all-on'||!!a.starter||more.has(a.id)};
   save('아이 화면에 반영했습니다.');return true;
  }

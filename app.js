@@ -20,7 +20,7 @@ const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){
  const isVoice=mode()==='voice';
  const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets">'+['나무','바다','사과','하늘'].map(w=>b(w,'choose',w,'quiet')).join('')+'</div>';
- return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
+ return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
 }
 function say(){
  const field=$('#word'), msg=$('#voiceNote'), R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -61,11 +61,13 @@ function traceInit(){
  const field=$('#word'),guide=view.querySelector('.guide');const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(18vw, '+Math.floor(canvas.clientWidth/Math.max(2,[...currentWord()].length)*.86)+'px, 155px)'};fit();field.oninput=()=>{if(mode()==='voice')spoken=field.value;else word=field.value;fit();reset()};
 }
 function draw(){
+ $('#soundControl').innerHTML=muteButton();
+ $('#soundToggle').onclick=()=>{narration=!narration;try{localStorage.setItem('leaf-narration',narration?'on':'off')}catch{};if(!narration)stopDino();draw();if(narration&&page==='detail')travelPrompt();$('#soundToggle').focus()};
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  $('#parentBtn').textContent=page==='parent'?'아이 화면':'보호자 모드';
  view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent})[page]();
  $('#backGroup').hidden=page!=='detail';
- if(page==='detail'&&['trace','voice'].includes(mode()))traceInit();
+ if(page==='detail'){if(['trace','voice'].includes(mode()))traceInit();basketInit()}
  if(page==='parent')catalogInit();
  if(page==='parent')$('#backup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error();const data=validate(JSON.parse(await file.text()));if(confirm('지금 기록을 백업 파일의 내용으로 바꿀까요?')){model=data;step={};save('백업을 복원했어요.')}}catch{announce('이 파일은 하루 한 잎 백업으로 읽을 수 없어요.')}};
 }
@@ -88,8 +90,8 @@ view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
  if(onJourney(a,id))return;
- if(a==='speak'&&mode()==='voice'){say();return}
- if(a==='choose'&&mode()==='trace'){word=id;draw();return}
+ if(a==='speak'&&mode()==='voice'){stopDino();say();return}
+ if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
  if(a==='wipe'){traceInit();return}
  if(page!=='parent')return;
  if(a==='approve'||a==='undo'){const [d,k]=id.split(':');const row=model.days[d];if(row?.[k]==='pending'){if(a==='approve')row[k]='sticker';else delete row[k];save(a==='approve'?'스티커 1장을 붙였어요.':'확인 요청을 취소했어요.')}return}

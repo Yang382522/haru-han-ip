@@ -1,0 +1,67 @@
+'use strict';
+const COVER={
+ habits:'wash',math:'give',words:'story',feelings:'friends',safety:'pool-cover',
+ tidy:'tidy',brush:'brush',wash:'wash',bag:'bag',dress:'dress',
+ count:'count',give:'give',compare:'compare',shape:'shape',pattern:'pattern',
+ story:'story',sounds:'story',trace:'trace',voice:'voice',emotion:'emotion',turn:'friends',help:'help',calm:'calm',hello:'hello',cross:'cross',playground:'playground',lost:'lost',hot:'hot',pool:'pool-cover'
+};
+const picture=(id,alt='')=>'<img src="./'+(id==='pool'?'pool-dino.webp':'art-'+id+'.webp')+'" alt="'+esc(alt)+'" draggable="false">';
+const dinoLines=[
+ ['안녕, 나는 초록이야! 물가에서는 꼭 보호자 바로 옆에 있어요. 나를 따라 말해 볼까? 물가에서는 보호자 옆에 있어요.', '물가에서는 보호자 옆에 있어요.'],
+ ['물에 들어가기 전에 보호자에게 물어봐요. 같이 들어가도 돼요? 자, 이번에는 네 차례!', '같이 들어가도 돼요?'],
+ ['앗, 바닥이 젖었네! 미끄러우니까 뛰지 말고 걸어요. 따라 해 봐요. 수영장에서는 걸어요.', '수영장에서는 걸어요.']
+];
+const soundText=['모양을 골라 따라 써 봐요.','낱말 하나를 말해 보세요. 화면에 나타나면 손가락으로 따라 써요.','잘했어요!','한 번 더 살펴봐요.','딱 맞게 담았어요!','사과를 조금 더 담아 볼까요?','사과를 조금 덜어 볼까요?','오늘 활동을 다 해봤어요!','하나','둘','셋','넷','다섯','여섯','사과를 하나씩 손가락으로 옮겨요. 사과를 고른 뒤 바구니를 눌러도 돼요.','보호자에게 확인을 부탁해요.','같은 소리를 찾았어요!','모양을 골라요.','나비','사과','포도','바람','나무','바다','하늘','빈자리에 이어지는 모양을 골라요.'];
+function voiceLine(a,n){
+ if(a.id==='pool')return dinoLines[n]?.[0];
+ if(a.kind==='quiz')return a.rounds[n]?.prompt;
+ if(a.kind==='trace')return soundText[0];
+ if(a.kind==='voice')return soundText[1];
+ return a.steps?.[n];
+}
+let playing=null,voiceTicket=0, narration=true, ac=null;
+const audioBuffers=new Map();
+try{narration=localStorage.getItem('leaf-narration')!=='off'}catch{}
+function stopDino(){
+ voiceTicket++;
+ if(playing){try{playing.stop()}catch{}playing=null}
+ try{window.speechSynthesis?.cancel()}catch{}
+ $('.dino-picture')?.classList.remove('dino-speaking');
+}
+function readLine(line, force=false){
+ if(!line || (!force&&!narration))return;
+ stopDino(); const ticket=voiceTicket, status=$('#guide-status');
+ const report=s=>{if(ticket===voiceTicket&&status?.isConnected)status.textContent=s};
+ const fallback=()=>{
+  if(ticket!==voiceTicket)return;
+  try{
+   const synth=window.speechSynthesis;
+   const voice=synth?.getVoices().find(v=>/^ko/i.test(v.lang)&&v.localService);
+   if(!voice){report('소리를 재생하지 못했어요.');return}
+   const msg=new SpeechSynthesisUtterance(line);msg.voice=voice;msg.lang='ko-KR';msg.rate=.9;
+   msg.onend=()=>report('');msg.onerror=()=>report('소리를 재생하지 못했어요.');synth.speak(msg);
+  }catch{report('소리를 재생하지 못했어요.')}
+ };
+ const clip=globalThis.LEAF_AUDIO?.[line];if(!clip){fallback();return}
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine){fallback();return}
+  ac??=new AudioEngine();
+  const ready=ac.state==='running'?Promise.resolve():ac.resume();
+  const [path,start,duration]=clip;
+  let loaded=audioBuffers.get(path);
+  if(!loaded){loaded=fetch('./'+path).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(bytes=>ac.decodeAudioData(bytes)).catch(e=>{audioBuffers.delete(path);throw e});audioBuffers.set(path,loaded)}
+  Promise.all([ready,loaded]).then(([,buffer])=>{
+   if(ticket!==voiceTicket)return;
+   const source=ac.createBufferSource();source.buffer=buffer;source.connect(ac.destination);playing=source;
+   source.onended=()=>{if(ticket===voiceTicket){playing=null;report('');$('.dino-picture')?.classList.remove('dino-speaking')}source.disconnect()};
+   source.start(0,start,Math.min(duration,buffer.duration-start));
+   report('읽어 주는 중');$('.dino-picture')?.classList.add('dino-speaking');
+  }).catch(()=>{if(ticket===voiceTicket)fallback()});
+ }catch{fallback()}
+}
+function listen(label='다시 듣기'){
+ return '<div class="listenbar">'+b('◖  '+label,'narrate','','voice-replay')+'<span id="guide-status" class="small muted" role="status"></span></div>';
+}
+function muteButton(){
+ return '<button type="button" class="voice-toggle quiet" id="soundToggle" aria-pressed="'+narration+'" aria-label="자동 읽기">'+(narration?'소리 켜짐':'소리 꺼짐')+'</button>';
+}
