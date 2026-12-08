@@ -42,6 +42,7 @@ function dinoPanel(n){
 }
 function illustratedStep(a,n){
  if(a.id==='pool'&&dinoLines[n])return '<div class="lesson-picture dino-picture">'+picture('pool','손을 흔드는 초록색 아기 공룡 초록이')+'</div>';
+ if(a.id==='tidy')return '<div class="lesson-picture">'+picture(['tidy-train','tidy-book','tidy-floor'][n],a.steps[n])+'</div>';
  if(a.gallery){
   const alts=['거울 앞에서 칫솔에 치약을 준비하는 아이','세면대 거울을 보며 앞니를 닦는 아이','어금니 쪽을 닦는 아이','칫솔을 컵에 세워 두는 아이'];
   return '<div class="lesson-picture"><img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(alts[n])+'"></div>';
@@ -52,10 +53,11 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
- if(a)readLine(voiceLine(a,cursor));
+ if(a)readLine(isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
 function detailView(){
  const a=getCurrent();if(!a||!isOn(a))return listView();
+ if(isStudio(a))return studioDetail(a);
  if(a.kind==='trace'||a.kind==='voice')return trace(a.kind);
  const isQuiz=a.kind==='quiz', length=(isQuiz?a.rounds:a.steps).length, done=cursor>=length;
  const supervision=a.together?'<div class="supervision">'+chip('보호자와 함께')+'<details><summary>보호자 안내</summary><p>'+esc(a.coaching)+'</p></details></div>':'';
@@ -160,12 +162,13 @@ function catalogInit(){
  list.onchange=update;
 }
 function onJourney(action,id){
+ if(onStudio(action,id,getCurrent()))return true;
  if(action==='narrate'){readLine(voiceLine(getCurrent(),cursor),true);return true}
  if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
  if(action==='group'||action==='back-group'){if(gi(id)){chosenGroup=id;go('group')}return true}
  if(action==='album'){go('album');return true}
  if(action==='activity'){
-  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;chosenGroup=a.group;cursor=0;resetRound();go('detail');travelPrompt()}return true
+  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;chosenGroup=a.group;cursor=0;resetRound();resetStudio();go('detail');travelPrompt()}return true
  }
  if(action==='restart'){cursor=0;resetRound();draw();travelPrompt();return true}
  if(action==='previous-step'){cursor=Math.max(0,cursor-1);draw();travelPrompt();return true}

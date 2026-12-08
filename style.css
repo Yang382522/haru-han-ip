@@ -85,3 +85,38 @@ header{gap:12px}.header-tools{display:flex;gap:7px;align-items:center}.header-to
 .market:has(.picked) .drop-target{z-index:3}
 .activity-card img[src*="art-tidy"],.activity-card img[src*="art-bag"],.activity-card img[src*="art-dress"],.activity-card img[src*="art-wash"]{object-position:center 61%}
 .lesson-picture img[src*="art-tidy"],.lesson-picture img[src*="art-bag"],.lesson-picture img[src*="art-dress"],.lesson-picture img[src*="art-wash"]{object-fit:contain;aspect-ratio:1.65}
+
+/* Guided games: children see the cue and can put their hands down. */
+.studio-panel{padding:clamp(12px,2.6vw,24px);max-width:780px;margin-inline:auto;background:#fffaf0;border-radius:23px;box-shadow:0 4px 0 #eadeca,0 10px 26px #5a49240e}
+.cue-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.cue-label h2{letter-spacing:-.055em;font-size:clamp(1.45rem,4vw,2.15rem)}
+.pose-stage{height:clamp(232px,57vw,435px);position:relative;display:grid;place-items:center;overflow:hidden;border:3px solid #dccba6;border-radius:20px;background:#f2e7d1}
+.pose-stage img{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;display:block}
+.pose-stage.wash-scene img{object-fit:cover;object-position:center 59%}.pose-stage.wash-scene{height:clamp(200px,49vw,365px)}
+.pose-stage.cue-go{border-color:#6e8d68;box-shadow:inset 0 0 0 3px #c0d0aa}.pose-stage.cue-stop{border-color:#b16551;box-shadow:inset 0 0 0 3px #f2ab93}
+.studio-note{margin:0 auto 11px;max-width:780px;color:#50614f;font-size:.86rem}.studio-note p{margin:0 0 8px}
+.studio-buttons{display:flex;justify-content:center;margin-top:13px}.studio-buttons button{min-height:51px;min-width:114px}
+.cue-meter{height:14px;border-radius:10px;background:#eee3cc;overflow:hidden;margin-top:14px}.cue-meter i{display:block;width:100%;height:100%;transform-origin:left;background:#769c70;border-radius:10px}
+.wash-seconds{text-align:center;margin:4px 0 0;color:#315340}.wash-seconds strong{font-size:2.1rem;line-height:1.2}
+.soap-bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}.soap-bubbles i{display:block;position:absolute;bottom:11%;left:27%;width:25px;aspect-ratio:1;border-radius:50%;border:2px solid #fff7ee;background:radial-gradient(circle at 40% 30%,#fff9 8%,#c5eafa4f 65%,#fff9);animation:leaf-bubble 4s infinite ease-out}.soap-bubbles i:nth-child(2){left:68%;animation-delay:1.4s;width:36px}.soap-bubbles i:nth-child(3){left:49%;animation-delay:2.3s;width:19px}
+@keyframes leaf-bubble{0%{transform:translateY(24px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(-170px) scale(1.1);opacity:0}}
+.breath-stage{height:clamp(240px,54vw,385px);border-radius:21px;background:radial-gradient(ellipse at 50% 49%,#f7ecd8,#e3eddb);display:grid;place-items:center;overflow:hidden;border:1px solid #dbe4cc}
+.breath-flower{position:relative;width:152px;height:152px;display:grid;place-items:center;transform:scale(.78);filter:drop-shadow(0 5px 2px #6a452625)}
+.breath-flower span,.breath-flower i{position:absolute;width:63px;height:63px;border-radius:50%;background:#d4816d;border:2px solid #ae604e}
+.breath-flower span{transform:rotate(calc(var(--petal)*60deg)) translateY(-45px);background:linear-gradient(#efa992,#d58873)}.breath-flower i{z-index:1;background:#eac773;border-color:#c69645}
+.breath-in .breath-flower{animation:leaf-breathe-in var(--phase-time) ease-in-out forwards}.breath-out .breath-flower{animation:leaf-breathe-out var(--phase-time) ease-in-out forwards}
+@keyframes leaf-breathe-in{from{transform:scale(.78)}to{transform:scale(1.32)}}@keyframes leaf-breathe-out{from{transform:scale(1.32)}to{transform:scale(.78)}}
+.sound-pads{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,32px);padding:clamp(12px,3vw,22px);background:#eee3cf;border-radius:20px}
+.sound-pad{display:grid;place-content:center;gap:10px;height:clamp(137px,26vw,213px);border:3px solid #718f67;border-radius:36px;background:#c3d7a5;color:#284330;box-shadow:0 5px 0 #799375;font-weight:800;font-size:clamp(.87rem,3vw,1.15rem)}
+.sound-pad.pad-1{border-color:#b27d3a;background:#eac781;box-shadow:0 5px 0 #bd8d57;color:#5a3e1f}.sound-pad:disabled{opacity:1;cursor:default}
+.pad-symbol{font-size:2.75rem;line-height:1}.sound-pad.lit{outline:4px solid #34564a;outline-offset:3px;transform:translateY(4px);background:#eff7bc;box-shadow:0 0 0 6px #e9e8af}
+.sound-pad.pad-1.lit{background:#fff0b0}.beat-progress{display:flex;justify-content:center;gap:8px;margin-top:14px}.beat-progress span{width:15px;aspect-ratio:1;background:#efe0c1;border:1px solid #d9c8a1;border-radius:50%}.beat-progress .filled{background:#67956d;border-color:#427d53}
+.story-canvas{width:100%;position:relative;overflow:hidden;border-radius:17px;margin:0 0 14px}.story-canvas img{display:block;width:100%;height:auto}.story-dot{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);width:clamp(46px,8vw,61px);height:clamp(46px,8vw,61px);padding:0;border-radius:50%;display:grid;place-content:center;background:#ffebbaee;border:2px solid #9d6e31;color:#2d5340;box-shadow:0 0 0 5px #fff5ca75}
+.story-dot span{width:13px;height:13px;background:#a36a32;rotate:45deg;border-radius:28%;animation:clue-light 1.8s infinite alternate ease-in-out}.story-dot.found{background:#e1efcd;border-color:#668d5d;font-size:1.4rem}
+.scene-caption{margin:9px 0 14px;color:#3b5947;min-height:1.6em;word-break:keep-all}
+@keyframes clue-light{to{transform:scale(.55);opacity:.52}}
+@media(max-width:515px){.cue-label{display:grid;justify-items:start}.studio-panel{border-radius:18px}.pose-stage{height:clamp(200px,63vw,285px)}.pose-stage.wash-scene{height:clamp(155px,52vw,230px)}}
+@media(prefers-reduced-motion:reduce){.breath-in .breath-flower{transform:scale(1.1)}.breath-out .breath-flower{transform:scale(.82)}}
+.feel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.feel-button{display:grid;gap:4px;justify-items:center;min-width:0;padding:9px 4px;border:1px solid #ddcfb9;background:#f5ecdc;color:#425444;border-radius:20px;box-shadow:0 2px #e6d9c0}.feel-button.is-picked{outline:2px solid #4a745a;background:#e6ead7}.feeling-face{width:min(100%,112px);display:block}
+@media(max-width:500px){.feel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feeling-face{width:min(100%,80px)}}
+.story-canvas img{pointer-events:none}.story-dot,.story-dot:active,.story-dot:hover{z-index:2;translate:-50% -50%;transform:none!important;touch-action:manipulation}.story-dot span{pointer-events:none}

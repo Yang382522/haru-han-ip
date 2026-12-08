@@ -60,9 +60,11 @@ function traceInit(){
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(id===e.pointerId)id=null};
  const field=$('#word'),guide=view.querySelector('.guide');const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(18vw, '+Math.floor(canvas.clientWidth/Math.max(2,[...currentWord()].length)*.86)+'px, 155px)'};fit();field.oninput=()=>{if(mode()==='voice')spoken=field.value;else word=field.value;fit();reset()};
 }
+function initSoundControl(){
+ $('#soundToggle').onclick=()=>{narration=!narration;try{localStorage.setItem('leaf-narration',narration?'on':'off')}catch{};if(!narration){stopDino();stopBeat()};$('#soundControl').innerHTML=muteButton();initSoundControl();if(narration&&page==='detail')travelPrompt();$('#soundToggle').focus()};
+}
 function draw(){
- $('#soundControl').innerHTML=muteButton();
- $('#soundToggle').onclick=()=>{narration=!narration;try{localStorage.setItem('leaf-narration',narration?'on':'off')}catch{};if(!narration)stopDino();draw();if(narration&&page==='detail')travelPrompt();$('#soundToggle').focus()};
+ $('#soundControl').innerHTML=muteButton();initSoundControl();
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  $('#parentBtn').textContent=page==='parent'?'아이 화면':'보호자 모드';
  view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent})[page]();
@@ -82,7 +84,7 @@ function validate(s){
  if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker}
  s.catalog=clean;return s;
 }
-function go(p){stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
+function go(p){sceneNavigationStop();stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
 $('#backGroup').onclick=()=>go('group');
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
 $('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');

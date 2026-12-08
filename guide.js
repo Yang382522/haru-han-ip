@@ -1,6 +1,6 @@
 'use strict';
 const COVER={
- habits:'wash',math:'give',words:'story',feelings:'friends',safety:'pool-cover',
+ habits:'wash',math:'give',words:'story',feelings:'friends',safety:'pool-cover',play:'pose-wings',freeze:'pose-march',mirror:'pose-tree',rhythm:'pose-clap',
  tidy:'tidy',brush:'brush',wash:'wash',bag:'bag',dress:'dress',
  count:'count',give:'give',compare:'compare',shape:'shape',pattern:'pattern',
  story:'story',sounds:'story',trace:'trace',voice:'voice',emotion:'emotion',turn:'friends',help:'help',calm:'calm',hello:'hello',cross:'cross',playground:'playground',lost:'lost',hot:'hot',pool:'pool-cover'
