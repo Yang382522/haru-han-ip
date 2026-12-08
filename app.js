@@ -80,7 +80,7 @@ function validate(s){
  if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker}
  s.catalog=clean;return s;
 }
-function go(p){if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
+function go(p){stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
 $('#backGroup').onclick=()=>go('group');
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
 $('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');

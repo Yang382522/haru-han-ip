@@ -38,7 +38,39 @@ function ready(a){
  const s=statusOf(a);
  return s==='pending'?'<p class="task-done">보호자 확인을 기다리고 있어요.</p>':s?'<p class="task-done">오늘 해봤어요!</p>':b('다 했어요','finish',a.id,'primary')
 }
+const dinoLines=[
+ ['안녕! 나는 초록이야. 물가에 갈 때는 꼭 보호자 바로 옆에 있어요.', '물가에서는 보호자 옆에 있어요.'],
+ ['물에 들어가기 전에는 보호자에게 먼저 물어봐요. 같이 들어가도 돼요?', '같이 들어가도 돼요?'],
+ ['젖은 바닥은 미끄러워요. 수영장에서는 뛰지 말고 걸어요.', '수영장에서는 걸어요.']
+];
+let dinoToken=0, dinoSpeaking=false;
+function stopDino(){
+ if(!dinoSpeaking)return;
+ dinoToken++;dinoSpeaking=false;
+ try{window.speechSynthesis?.cancel()}catch{}
+}
+function dinoVoice(){
+ const [line]=dinoLines[cursor]??[], status=$('#dino-status'), art=$('.dino-picture');
+ if(!line||!status)return;
+ const synth=window.speechSynthesis;
+ if(!synth||!window.SpeechSynthesisUtterance){status.textContent='이 기기에서는 소리로 읽을 수 없어요. 보호자와 문장을 읽어 보세요.';return}
+ stopDino();const token=++dinoToken;
+ const utter=new window.SpeechSynthesisUtterance(line);
+ utter.lang='ko-KR';utter.rate=.86;utter.pitch=1.18;
+ const korean=synth.getVoices().filter(v=>/^ko([_-]|$)/i.test(v.lang));
+ utter.voice=korean.find(v=>v.localService)||korean[0]||null;
+ dinoSpeaking=true;
+ utter.onstart=()=>{if(token===dinoToken&&status.isConnected){status.textContent='초록이가 읽고 있어요.';art?.classList.add('dino-speaking')}};
+ utter.onend=()=>{if(token===dinoToken&&status.isConnected){dinoSpeaking=false;status.textContent='이제 짧은 문장을 따라 말해 봐요.';art?.classList.remove('dino-speaking')}};
+ utter.onerror=()=>{if(token===dinoToken&&status.isConnected){dinoSpeaking=false;status.textContent='이 기기에서 읽어주기를 재생하지 못했어요. 보호자와 읽어 봐요.';art?.classList.remove('dino-speaking')}};
+ try{synth.speak(utter)}catch{utter.onerror()}
+}
+function dinoPanel(n){
+ return '<section class="dino-guide"><div>'+b('초록이 말 듣기','dino-speak','','primary')+'<p id="dino-status" class="muted small" role="status"></p></div><p class="echo-card"><small>따라 말해요</small><strong>'+esc(dinoLines[n][1])+'</strong></p></section>'
+}
 function illustratedStep(a,n){
+ if(a.id==='pool'&&dinoLines[n])return '<div class="lesson-picture dino-picture"><img class="story-picture" src="./pool-dino.webp" alt="세면장 입구에서 손을 흔드는 초록색 아기 공룡 초록이"></div>';
+
  if(a.gallery&&n<a.steps.length){
   const alts=['거울 앞에서 칫솔에 치약을 준비하는 아이','세면대 거울을 보며 앞니를 닦는 아이','어금니 쪽을 닦는 아이','칫솔을 컵에 세워 두는 아이'];
   return '<div class="lesson-picture"><img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(alts[n])+'"></div>';
@@ -59,7 +91,7 @@ function detailView(){
   content='<h2>'+esc(current.prompt)+'</h2>'+visual(current.visual)+controls+'<p class="quiz-note" role="status">'+esc(feedback||' ')+'</p>'+
   (answered?'<div class="buttons">'+b(cursor===length-1?'마치기':'다음 문제','forward','','primary')+'</div>':'');
  }else{
-  content=illustratedStep(a,cursor)+'<h2 class="child-step">'+esc(a.steps[cursor])+'</h2><div class="buttons">'+(cursor?b('이전','previous-step','','quiet'):'')+(cursor===length-1?b('다 했어요','finish-steps',a.id,'primary'):b('다음','forward','','primary'))+'</div>';
+  content=illustratedStep(a,cursor)+'<h2 class="child-step">'+esc(a.steps[cursor])+'</h2>'+(a.id==='pool'?dinoPanel(cursor):'')+'<div class="buttons">'+(cursor?b('이전','previous-step','','quiet'):'')+(cursor===length-1?b('다 했어요','finish-steps',a.id,'primary'):b('다음','forward','','primary'))+'</div>';
  }
  return title+'<section class="panel activity-detail">'+content+'</section>';
 }
@@ -102,6 +134,8 @@ function catalogInit(){
  list.onchange=update;
 }
 function onJourney(action,id){
+ if(action==='dino-speak'){dinoVoice();return true}
+ if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
  if(action==='group'||action==='back-group'){if(gi(id)){chosenGroup=id;go('group')}return true}
  if(action==='album'){go('album');return true}
  if(action==='activity'){
