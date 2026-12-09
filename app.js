@@ -18,23 +18,43 @@ function art(name){return leafScene(name==='pen'?'draw-picture':'leaf','tile-pic
 const mode=()=>page==='detail'?getCurrent()?.kind:page;
 const currentWord=()=>word;
 const TRACE_WORDS=[['사과','apple'],['나무','tree'],['바다','wave']];
+const TRACE_LETTERS={
+ consonant:[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'].map((g,i)=>[g,['기역','니은','디귿','리을','미음','비읍','시옷','이응','지읒','치읓','키읔','티읕','피읖','히읗'][i]]),
+ vowel:[...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'].map((g,i)=>[g,['아','야','어','여','오','요','우','유','으','이'][i]])
+};
+const traceLabel={word:'낱말',consonant:'자음',vowel:'모음'};
+let traceSet='word',traceAt=0;
+const traceLetter=()=>TRACE_LETTERS[traceSet]||[];
+const traceSpeechName=()=>traceLetter().find(([g])=>g===word)?.[1]||word;
 const tracePicture=pic=>objectPicture(pic)||paperSvg(pic);
+function tracePicker(){
+ const letters=traceSet!=='word', list=traceLetter();
+ const tabs='<div class="trace-tabs" role="group" aria-label="연습 종류">'+Object.entries(traceLabel).map(([id,label])=>'<button type="button" class="quiet" data-action="trace-set" data-id="'+id+'" aria-pressed="'+(id===traceSet)+'">'+label+'</button>').join('')+'</div>';
+ let cards='';
+ if(!letters)cards='<div class="pick-grid" aria-label="따라 쓸 낱말">'+TRACE_WORDS.map(([w,pic])=>pickCard(w,'choose',w,tracePicture(pic),'sage')).join('')+pickCard('말하고 쓰기','trace-speak','',traceMic,'honey')+'</div>';
+ else{
+  const pages=Math.ceil(list.length/PICKS_PER_PAGE);
+  cards='<div class="pick-grid trace-letters" aria-label="따라 쓸 '+traceLabel[traceSet]+'">'+list.slice(traceAt*PICKS_PER_PAGE,(traceAt+1)*PICKS_PER_PAGE).map(([g,name])=>'<button type="button" class="pick-card trace-letter" data-action="choose" data-id="'+g+'" aria-label="'+g+' '+name+'"><strong lang="ko">'+g+'</strong></button>').join('')+'</div>'+
+  '<nav class="pick-pager" aria-label="글자 목록">'+b('‹ 이전','trace-letter-page',traceAt-1,'quiet',traceAt===0)+'<span aria-live="polite">'+(traceAt+1)+' / '+pages+'</span>'+b('다음 ›','trace-letter-page',traceAt+1,'quiet',traceAt>=pages-1)+'</nav>';
+ }
+ return '<section class="pick-screen trace-entry'+(letters?' trace-letter-entry':'')+'"><div class="trace-cue"><h1>'+(letters?'글자 하나 골라요':'그림 하나 골라요')+'</h1>'+(!letters?bookListen():'')+'</div>'+tabs+cards+'</section>';
+}
 const traceMic='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><rect x="24" y="7" width="16" height="32" rx="8" fill="#e8bb73"/><path d="M16 29v2a16 16 0 0 0 32 0v-2M32 47v10m-9 0h18"/></svg>';
-function traceReset(){tracePage='pick';word='';spoken='';traceInk=[]}
-function traceBack(){traceReset();if(mode()==='voice')tracePage='speak';draw();focusViewHeading();travelPrompt()}
+function traceReset(keepSet=false){tracePage='pick';word='';spoken='';traceInk=[];if(!keepSet){traceSet='word';traceAt=0}}
+function traceBack(){traceReset(true);if(mode()==='voice')tracePage='speak';draw();focusViewHeading();travelPrompt()}
 function traceStart(value, sayWord=false){
  const next=String(value||'').normalize('NFC').trim().slice(0,12);
  if(!next)return;
  if(voiceRun){const run=voiceRun;voiceRun=null;try{run.abort()}catch{}}
- word=next;tracePage='write';traceInk=[];draw();focusViewHeading();if(sayWord)readLine(word);
+ word=next;tracePage='write';traceInk=[];draw();focusViewHeading();if(sayWord)readLine(traceSpeechName());
 }
 function trace(){
  const pictureId=TRACE_WORDS.find(([w])=>w===word)?.[1];
  const picture=pictureId?'<span class="trace-word-art" aria-hidden="true">'+tracePicture(pictureId)+'</span>':'';
  if(tracePage==='speak')return '<section class="trace-practice trace-speech"><div class="trace-cue"><h1>낱말 하나 말해요</h1></div><button class="trace-mic-start primary" type="button" data-action="speak">'+traceMic+'<span>말하기</span></button><p id="voiceNote" class="muted small" role="status">마이크 버튼을 눌러요. 또는 키보드의 마이크로 말해도 돼요.</p><form data-form="trace-spoken"><label class="field">받아 적힌 낱말<input id="word" maxlength="12" value="'+esc(spoken)+'" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="예: 사과"></label><button id="voice-accept" class="primary" type="submit" '+(spoken.trim()?'':'disabled')+'>이 낱말 쓰기</button></form>'+b('다른 방법','trace-pick','','quiet',mode()==='voice')+'</section>';
- if(tracePage==='pick')return '<section class="pick-screen trace-entry"><div class="trace-cue"><h1>그림 하나 골라요</h1>'+bookListen()+'</div><div class="pick-grid" aria-label="따라 쓸 낱말">'+TRACE_WORDS.map(([w,pic])=>pickCard(w,'choose',w,tracePicture(pic),'sage')).join('')+pickCard('말하고 쓰기','trace-speak','',traceMic,'honey')+'</div></section>';
- if(tracePage==='done')return '<section class="trace-done">'+picture+'<div><h1>써 봤어요!</h1>'+b(mode()==='voice'?'다시 말하기':'다른 낱말 고르기','trace-pick','','primary')+'</div></section>';
- return '<section class="trace-practice"><div class="trace-cue trace-cue-writing">'+picture+'<h1>손가락으로 써 봐요</h1>'+bookListen('낱말 듣기')+'</div><div class="trace-paper"><span class="guide">'+esc(word)+'</span><span class="trace-model"></span><canvas aria-label="'+esc(word)+' 따라 쓰기"></canvas></div><div class="trace-actions">'+b('쓰는 순서 보기','stroke-demo','','quiet',!hangulPlan(word))+b('지우기','wipe','','quiet',!traceInk.length)+b('다 했어요','trace-done','','primary',!traceInk.length)+'</div><p id="stroke-status" class="trace-status" role="status">'+(hangulPlan(word)?'':'쓰는 순서는 한글 낱말에서 볼 수 있어요.')+'</p><div class="trace-practice-footer"><details class="trace-adult"><summary>보호자: 글자 바꾸기</summary><label class="field">따라 쓸 글자<input id="word" maxlength="12" value="'+esc(word)+'" autocomplete="off" spellcheck="false"></label></details>'+b(mode()==='voice'?'다시 말하기':'다른 낱말','trace-pick','','quiet trace-other')+'</div></section>';
+ if(tracePage==='pick')return tracePicker();
+ if(tracePage==='done')return '<section class="trace-done">'+picture+'<div><h1>써 봤어요!</h1>'+b(mode()==='voice'?'다시 말하기':traceSet==='word'?'다른 낱말 고르기':'다른 글자 고르기','trace-pick','','primary')+'</div></section>';
+ return '<section class="trace-practice"><div class="trace-cue trace-cue-writing">'+picture+'<h1>손가락으로 써 봐요</h1>'+bookListen(traceSet==='word'?'낱말 듣기':'글자 듣기')+'</div><div class="trace-paper"><span class="guide">'+esc(word)+'</span><span class="trace-model"></span><canvas aria-label="'+esc(word)+' 따라 쓰기"></canvas></div><div class="trace-actions">'+b('쓰는 순서 보기','stroke-demo','','quiet',!hangulPlan(word))+b('지우기','wipe','','quiet',!traceInk.length)+b('다 했어요','trace-done','','primary',!traceInk.length)+'</div><p id="stroke-status" class="trace-status" role="status">'+(hangulPlan(word)?'':'쓰는 순서는 한글에서 볼 수 있어요.')+'</p><div class="trace-practice-footer"><details class="trace-adult"><summary>보호자: 글자 바꾸기</summary><label class="field">따라 쓸 글자<input id="word" maxlength="12" value="'+esc(word)+'" autocomplete="off" spellcheck="false"></label></details>'+b(mode()==='voice'?'다시 말하기':traceSet==='word'?'다른 낱말':'다른 글자','trace-pick','','quiet trace-other')+'</div></section>';
 }
 function say(){
  const field=$('#word'), msg=$('#voiceNote'), R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -89,9 +109,9 @@ function traceInit(){
  canvas.leafClear=()=>{ink.length=0;stroke=null;id=null;render();setButtons()};
  function modelGuide(){
   stopStrokeDemo(board);const plan=hangulPlan(word);
-  const model=board.querySelector('.trace-model');model.innerHTML=plan?strokeSheet(plan):'';guide.hidden=!!plan;
+  const model=board.querySelector('.trace-model');model.innerHTML=plan?strokeSheet(plan):'';guide.hidden=false;
   const guideButton=view.querySelector('[data-action="stroke-demo"]');guideButton.disabled=!plan;guideButton.textContent='쓰는 순서 보기';
-  $('#stroke-status').textContent=plan?'':'쓰는 순서는 한글 낱말에서 볼 수 있어요.';
+  $('#stroke-status').textContent=plan?'':'쓰는 순서는 한글에서 볼 수 있어요.';
  }
  if(field)field.oninput=()=>{word=field.value;canvas.leafClear();modelGuide();fit()};
  modelGuide();resize();if(typeof ResizeObserver!=='undefined'){traceObserver?.disconnect();traceObserver=new ResizeObserver(resize);traceObserver.observe(canvas)}
@@ -175,7 +195,13 @@ view.addEventListener('click',e=>{
  if(onJourney(a,id))return;
  if(a==='trace-speak'&&mode()==='trace'&&tracePage==='pick'){tracePage='speak';spoken='';draw();focusViewHeading();say();return}
  if(a==='speak'&&tracePage==='speak'&&['trace','voice'].includes(mode())){stopDino();say();return}
- if(a==='choose'&&mode()==='trace'&&tracePage==='pick'&&TRACE_WORDS.some(([w])=>w===id)){
+ if(a==='trace-set'&&mode()==='trace'&&tracePage==='pick'&&Object.hasOwn(traceLabel,id)){
+  traceSet=id;traceAt=0;draw();focusViewHeading();return
+ }
+ if(a==='trace-letter-page'&&mode()==='trace'&&tracePage==='pick'&&traceSet!=='word'){
+  const n=Number(id);if(Number.isInteger(n)&&n>=0&&n*PICKS_PER_PAGE<traceLetter().length){traceAt=n;draw();focusViewHeading()}return
+ }
+ if(a==='choose'&&mode()==='trace'&&tracePage==='pick'&&(traceSet==='word'?TRACE_WORDS:traceLetter()).some(([w])=>w===id)){
   traceStart(id,true);return
  }
  if(a==='trace-pick'&&['trace','voice'].includes(mode())){if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}traceBack();return}

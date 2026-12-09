@@ -66,3 +66,18 @@
 @media(max-height:580px){.shell[data-view="detail"] .trace-practice .trace-paper{height:clamp(116px,calc(100dvh - 320px),265px)}.trace-adult summary{min-height:36px}}
 
 .trace-practice-footer{display:flex;justify-content:space-between;align-items:flex-start;gap:5px}.trace-practice-footer .trace-adult{min-width:0}.trace-practice-footer .trace-other{flex:none}
+/* The writing model is real typeset text. The line drawing is strictly a temporary demo. */
+.trace-practice .guide,.trace-letters .trace-letter strong{
+ font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;
+ font-weight:600;letter-spacing:0;font-synthesis:none
+}
+.trace-practice .guide{color:#858978;opacity:.76;white-space:pre-wrap;line-height:1.16}
+.trace-model .stroke-model{visibility:hidden}
+.trace-paper.demonstrating .guide{visibility:hidden}
+.trace-paper.demonstrating .stroke-model{visibility:visible;stroke:#d7d1b8}
+.trace-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#efeddf;padding:4px;border-radius:15px}
+.trace-tabs .quiet{min-height:44px;border:1px solid transparent;background:transparent;box-shadow:none}
+.trace-tabs .quiet[aria-pressed="true"]{background:#fcf9ec;border-color:#d8dcc9;color:#294936}
+.trace-letter-entry .pick-card{min-height:clamp(72px,15dvh,139px);background:#faf5e6}
+.trace-letters .trace-letter strong{font-size:clamp(2rem,10dvh,5rem);line-height:1.04}
+@media(max-height:620px){.trace-entry{gap:7px}.trace-entry .pick-card{min-height:clamp(78px,19dvh,122px)}.trace-letter-entry .pick-card{min-height:clamp(60px,13dvh,104px)}}

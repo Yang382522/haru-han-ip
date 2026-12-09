@@ -84,7 +84,7 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
- if(['trace','voice'].includes(a?.kind)&&tracePage==='write'){readLine(word);return}
+ if(['trace','voice'].includes(a?.kind)&&tracePage==='write'){readLine(traceSpeechName());return}
  if(a?.group==='english'&&englishIsStudy(a,nurseryCurrent(a))){readLine(EN_CUE.kind);return}
  if(a)readLine(a.kind==='curriculum'?(bookCue(a,nurseryCurrent(a),nurseryAt)||soundText[7]):isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
@@ -284,7 +284,7 @@ function catalogInit(){
 function onJourney(action,id){
  if(curriculumAction(getCurrent(),action,id))return true;
  if(onStudio(action,id,getCurrent()))return true;
- if(action==='narrate'){readLine(['trace','voice'].includes(mode())&&tracePage==='write'?word:voiceLine(getCurrent(),cursor),true);return true}
+ if(action==='narrate'){readLine(['trace','voice'].includes(mode())&&tracePage==='write'?traceSpeechName():voiceLine(getCurrent(),cursor),true);return true}
  if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
  if(action==='toggle-other-play'&&page==='parent'){
   model.otherPlay=!showOtherPlay();childPage='menu';shelfPage=activityPage=0;
