@@ -120,3 +120,48 @@ header{gap:12px}.header-tools{display:flex;gap:7px;align-items:center}.header-to
 .feel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.feel-button{display:grid;gap:4px;justify-items:center;min-width:0;padding:9px 4px;border:1px solid #ddcfb9;background:#f5ecdc;color:#425444;border-radius:20px;box-shadow:0 2px #e6d9c0}.feel-button.is-picked{outline:2px solid #4a745a;background:#e6ead7}.feeling-face{width:min(100%,112px);display:block}
 @media(max-width:500px){.feel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feeling-face{width:min(100%,80px)}}
 .story-canvas img{pointer-events:none}.story-dot,.story-dot:active,.story-dot:hover{z-index:2;translate:-50% -50%;transform:none!important;touch-action:manipulation}.story-dot span{pointer-events:none}
+
+/* Parent-only browsing: actual images and a read-only activity storyboard. */
+.admin-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.admin-filters .field{min-width:0}
+.admin-catalog-count{margin:14px 0 8px;font-size:.88rem}
+.admin-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+.settings-row.admin-activity{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 12px;align-items:start;min-width:0;border:1px solid #dfdccc;border-radius:17px;padding:10px;background:#fffdf5}
+.admin-card-info{padding-top:2px;min-width:0;overflow-wrap:anywhere}
+.admin-card-info strong{font-size:1rem;line-height:1.42;word-break:keep-all}
+.admin-card-info small{margin-top:3px;line-height:1.42;word-break:keep-all}
+.admin-cover-button{width:100%;min-width:0;display:block;position:relative;overflow:hidden;padding:0;border-radius:12px;background:#edf0df;border:1px solid #cdd3bb;color:#2f493a}
+.admin-cover-button img,.admin-activity-cover-blank{width:100%;aspect-ratio:1.35;display:block;object-fit:cover}
+.admin-activity-cover-blank{display:grid;align-content:center;justify-items:center;gap:3px}
+.admin-activity-cover-blank .tile-icon{width:31px;height:31px}
+.admin-activity-cover-blank small{font-size:.67rem}
+.admin-cover-label{display:block;min-height:26px;padding:3px 2px;text-align:center;font-size:.74rem;font-weight:750;background:#f0f0e1}
+.admin-activity .toggles{grid-column:1/-1;gap:15px}
+.admin-activity .toggles label{min-height:38px}
+.admin-preview{grid-column:1/-1;border-top:1px solid #e7e0cf;margin-top:2px;padding:9px 0 1px}
+.admin-preview[hidden]{display:none}
+.admin-preview-label{display:grid;gap:2px;line-height:1.35;margin:0 0 8px;font-size:.87rem}
+.admin-preview-label span{font-size:.78rem;color:var(--muted)}
+.admin-scenes{display:grid;gap:8px}
+.admin-scenes figure{margin:0;border-radius:12px;overflow:hidden;background:#f3eee0}
+.admin-scenes figcaption{padding:5px 9px 7px;font-size:.81rem;line-height:1.42;word-break:keep-all}
+.admin-scene-frame{max-height:240px;overflow:hidden;min-height:46px;display:grid;place-items:center;text-align:center}
+.admin-scene-frame>img,.admin-scene-frame .lesson-picture img,.admin-scene-frame .story-canvas img{display:block;width:100%;max-height:240px;height:auto;object-fit:contain}
+.admin-scene-frame .lesson-picture,.admin-scene-frame .story-canvas{margin:0;width:100%;border-radius:0}
+.admin-scene-frame .sound-pads,.admin-scene-frame .breath-stage,.admin-scene-frame .feel-grid,.admin-scene-frame .market,.admin-scene-frame .count-board,.admin-scene-frame .visual-row{width:100%;margin:0}
+.admin-scene-frame .sound-pad{height:95px;border-radius:16px;font-size:.79rem}
+.admin-scene-frame .sound-pad .pad-symbol{font-size:1.55rem}
+.admin-scene-frame .breath-stage{height:150px}
+.admin-scene-frame .feel-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px}
+.admin-scene-frame .feel-grid .feel-button{font-size:.71rem;padding:3px 1px;border-radius:10px}
+.admin-scene-frame .market{grid-template-columns:1fr 1fr;gap:4px}
+.admin-scene-frame .market .order-ticket{grid-column:1/-1}
+.admin-scene-frame .market .orchard-source{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px}
+.admin-scene-frame .market .orchard-cell{min-height:0}
+.admin-scene-frame :is(.market,.count-board,.visual-row) .fruit-button{width:min(100%,38px);height:auto;aspect-ratio:1;min-width:0;min-height:0;pointer-events:none}
+.admin-scene-frame .market .drop-basket{min-height:85px}
+.admin-scene-frame .visual-row{min-height:85px}
+.admin-scene-frame .shape-icon{width:34px;height:34px;flex-shrink:0}
+.admin-story-marker{position:absolute;left:var(--mark-x);top:var(--mark-y);translate:-50% -50%;width:14px;height:14px;border-radius:50%;background:#e9c168;box-shadow:0 0 0 4px #fff2b1bb}
+.admin-preview-trace{width:100%;padding:17px;background:repeating-linear-gradient(#fffaf0,#fffaf0 24px,#dfdac9 25px,#fffaf0 26px);font-size:3.2rem;font-weight:800;letter-spacing:.05em;color:#75806b}
+@media(max-width:640px){.admin-cards{grid-template-columns:minmax(0,1fr)}.settings-row.admin-activity{grid-template-columns:80px minmax(0,1fr)}}

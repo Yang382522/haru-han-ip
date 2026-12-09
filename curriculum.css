@@ -1,0 +1,28 @@
+.nur-stage{--nur-accent:#50765d;--nur-wash:#e9eee0;display:grid;gap:1rem}
+.nur-arts{--nur-accent:#975f63;--nur-wash:#f3e3e4}.nur-words{--nur-accent:#986c38;--nur-wash:#f7edda}
+.nur-stage .lesson-heading{align-items:flex-start}.nur-stage .lesson-heading h2{margin:.1rem 0;max-width:24ch}
+.nur-figures{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(.25rem,2vw,1.1rem)}
+.nur-figures figure{display:flex;flex:0 1 150px;min-width:0;align-items:center;justify-content:center;flex-direction:column;margin:0;text-align:center}
+.nur-figures figcaption{font-weight:700;font-size:clamp(.9rem,2vw,1.1rem);overflow-wrap:break-word}
+.nur-clue{padding:1rem;background:var(--nur-wash);border:1px solid color-mix(in srgb,var(--nur-accent) 18%,transparent);border-radius:24px}
+.nur-symbol{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:clamp(2.2rem,8vw,4.2rem);display:block;min-width:0;text-align:center;line-height:1.14}
+.nur-illustration{width:100%;max-width:165px;height:clamp(3.7rem,14vw,7.2rem);object-fit:contain}
+.nur-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(.38rem,2vw,1.1rem)}
+.nur-card{background:linear-gradient(155deg,#fffaf0,#f3eee0);color:#28382e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;font-weight:750;flex:1 1 132px;max-width:218px;min-width:88px;min-height:110px;padding:12px 8px;border:2px solid #e9e1d0;border-radius:22px;box-shadow:0 4px 0 #e9e1d0}
+.nur-card.picked{border-color:var(--nur-accent);background:var(--nur-wash);box-shadow:0 4px 0 var(--nur-accent);color:#253b2d}
+.nur-card:disabled,.nur-card.picked:disabled{opacity:.78}
+.nur-order{display:flex;justify-content:center;gap:.45rem}.nur-order>span{background:#f4eee0;color:#597264;border:1px dashed #b7bd9f;border-radius:14px;display:grid;place-items:center;width:clamp(2.6rem,14vw,4.4rem);aspect-ratio:1;font-size:1.5rem}
+.nur-order .nur-symbol{font-size:clamp(1.3rem,5vw,2.3rem)}.nur-order .nur-illustration{height:2.2rem}
+.nur-answer{margin:.25rem 0;min-height:1.4em;font-size:1.12rem;text-align:center;font-weight:750;color:#364e3e}
+.nur-controls:empty{display:none}.nur-controls,.nur-stage .nur-next{display:flex;justify-content:center;text-align:center}
+.nur-paint{min-height:220px;height:clamp(220px,45vw,380px);border-radius:20px;background:repeating-linear-gradient(0deg,#fffcf3 0 19px,#f4ecd9 20px);overflow:hidden;border:1px solid #e2d6bc}.nur-paint canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.nur-swatch{width:52px;height:52px;border-radius:50%;background:var(--swatch);border:4px solid #fffaf0;box-shadow:0 2px 6px #24241935}
+@media(max-width:420px){.nur-figures figure{flex:0 1 30%}.nur-card{flex-basis:28%;font-size:.95rem}.nur-choices{gap:.5rem}.nur-stage{gap:.75rem}}
+.nur-paint{position:relative}.nur-paint-reference{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.49;pointer-events:none}.nur-paint canvas{position:relative}
+.nur-experiment{max-width:680px;width:100%;margin:0 auto}.nur-experiment svg{display:block;width:100%;height:auto}
+.nur-experiment-count{text-align:center;margin:0;color:#436350;font-size:.94rem}
+.nur-sink{animation:nur-sink .85s ease-out both}.nur-bob{animation:nur-bob 1.15s ease-in-out 2}.nur-roll{transform-origin:364px 113px;animation:nur-roll .85s ease-in both}.nur-slide{animation:nur-slide .85s ease-in both}
+.nur-spread{transform-box:fill-box;transform-origin:center;animation:nur-spread .85s ease-out}.nur-droplet{animation:nur-drop .55s ease-in}
+.admin-nuri-tag{display:block;font-size:.83rem;margin-top:.35rem;color:#365b49;font-weight:700}
+@keyframes nur-bob{50%{transform:translate(17px,-3px)}}@keyframes nur-sink{from{transform:translateY(-69px)}}@keyframes nur-roll{from{transform:translate(-274px,-66px) rotate(-325deg)}}@keyframes nur-slide{from{transform:translate(-270px,-68px)}}@keyframes nur-spread{from{transform:scale(.14)}}@keyframes nur-drop{from{transform:translateY(-94px)}}
+@media(prefers-reduced-motion:reduce){.nur-experiment svg *{animation:none!important}}
