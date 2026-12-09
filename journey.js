@@ -93,8 +93,12 @@ function detailView(){
  }
  return title+'<section class="panel activity-detail '+(a.group==='math'?'math-stage':'story-stage')+'">'+content+'</section>';
 }
-function shapeArt(s){const names={circle:'동그라미',triangle:'세모',square:'네모','?':'빈자리'};return '<span role="img" aria-label="'+names[s]+'" class="shape-icon '+(s==='?'?'missing':s)+'">'+(s==='?'?'<span>?</span>':'')+'</span>'}
-const apple='<svg class="apple" viewBox="0 0 80 80" aria-hidden="true"><path fill="#56845a" d="M42 22C43 9 59 8 65 11c-3 11-12 16-23 11Z"/><path stroke="#67482f" stroke-width="4" stroke-linecap="round" fill="none" d="M40 25c2-8-1-13-6-18"/><path fill="#c3523f" d="M40 25C18 11 7 28 11 47c3 16 14 27 23 25 4-1 6-2 9-2 6 1 9 4 16-1 11-8 17-28 9-39-6-10-17-10-28-5Z"/><path fill="#e67e59" d="M21 42c-2-5 3-14 9-13 4 1 0 6-3 10s-4 6-6 3Z"/><path fill="#a53731" d="M66 41c0 12-9 24-16 26 7-9 9-19 8-23Z" opacity=".54"/></svg>';
+function shapeArt(s){
+ const names={circle:'동그라미',triangle:'세모',square:'네모','?':'빈자리'};
+ return s==='?'?'<span role="img" aria-label="빈자리" class="shape-icon missing"><span>?</span></span>':
+ '<span role="img" aria-label="'+names[s]+'" class="leaf-shape">'+leafScene('wood-'+s)+'</span>';
+}
+const apple='<img class="apple" src="./leaf-apple.webp" alt="" draggable="false">';
 const SHAPES={'동그라미':'circle','세모':'triangle','네모':'square'};
 function selectionClass(i){return quizSelection!==i?'':answered?' choice-confirmed':' choice-try-again'}
 function quizChoice(i,label,pictureHtml,caption='',css=''){
@@ -108,15 +112,14 @@ function answers(r){
   return quizChoice(i,x,icon,x,r.objectOrder?'object-answer':number?'choice-number':'');
  }).join('')+'</div>';
 }
-const choiceWordArt={
- butterfly:()=>objectPicture('butterfly'),apple:()=>objectPicture('apple'),
- grapes:()=>'<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><ellipse cx="48" cy="81" rx="28" ry="5" fill="#7d6b5426"/><path d="M46 30q0-14 13-19" stroke="#82624e" fill="none" stroke-width="3.5" stroke-linecap="round"/><path d="M46 27Q32 8 19 18q3 17 27 9Z" fill="#879d64"/><g fill="#a27d9f" stroke="#876580" stroke-width="1.5"><circle cx="35" cy="36" r="9"/><circle cx="53" cy="36" r="9"/><circle cx="66" cy="48" r="9"/><circle cx="28" cy="50" r="9"/><circle cx="45" cy="52" r="9"/><circle cx="38" cy="65" r="9"/><circle cx="55" cy="66" r="9"/><circle cx="46" cy="76" r="8"/></g><path d="m31 33 3-2m15 1 3-2m8 15 3-2m-23 6 3-2" fill="none" stroke="#d5b7c3" stroke-width="2.4" stroke-linecap="round"/></svg>',
- wind:()=>'<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><path d="M14 37h48c13 0 14-16 3-18-6-1-10 2-10 7M10 48h67c14 0 15 17 3 18-5 0-9-2-10-6M16 58h31" stroke="#78a2a1" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M31 72q17-7 28 2-14 15-28-2Z" fill="#90a66d"/><path d="m34 73 18 4" stroke="#597a58" stroke-width="2" stroke-linecap="round"/></svg>'
-};
-const equalPlateIcon='<svg class="choice-equal-img" viewBox="0 0 116 62" aria-hidden="true"><path d="M16 20H3v20h37V20H27m62 0H76v20h37V20h-13" fill="#e5d6ba" stroke="#ab8c60" stroke-width="2" transform="translate(0 7)"/><ellipse cx="21.5" cy="24" rx="19" ry="9" fill="#f9ebd1" stroke="#ab8c60" stroke-width="2.5"/><ellipse cx="94.5" cy="24" rx="19" ry="9" fill="#f9ebd1" stroke="#ab8c60" stroke-width="2.5"/><g fill="#769266"><circle cx="16" cy="23" r="4"/><circle cx="27" cy="23" r="4"/><circle cx="89" cy="23" r="4"/><circle cx="100" cy="23" r="4"/></g><path d="M50 23h16m-16 10h16" stroke="#597960" stroke-width="3.6" stroke-linecap="round"/></svg>';
+const choiceWordArt={butterfly:()=>objectPicture('butterfly'),apple:()=>objectPicture('apple'),grapes:()=>leafScene('grapes'),wind:()=>leafScene('wind')};
+function equalPlateIcon(key){
+ const pair=replayToken(key)+replayToken(key);
+ return '<span class="choice-equal-img" aria-hidden="true"><span class="leaf-sample-plate">'+pair+'</span><span class="leaf-sample-plate">'+pair+'</span></span>';
+}
 function plateChoices(p,r){
  const groups=[p[0],p[1]].map((n,i)=>quizChoice(i,(i?'오른쪽':'왼쪽')+' 접시, '+n+'개',fruits(n,false,p[2]),'','compare-tray'));
- return '<div class="choice-compare"><div class="visual-row dual-plates">'+groups.join('')+'</div>'+quizChoice(2,r?.choices[2]||'두 접시에 똑같이 있어요',equalPlateIcon,'똑같아요','choice-equal')+'</div>';
+ return '<div class="choice-compare"><div class="visual-row dual-plates">'+groups.join('')+'</div>'+quizChoice(2,r?.choices[2]||'두 접시에 똑같이 있어요',equalPlateIcon(p[2]),'똑같아요','choice-equal')+'</div>';
 }
 function wordChoices(p,r){
  const names={butterfly:'나비',apple:'사과',grapes:'포도',wind:'바람'};
@@ -142,7 +145,7 @@ function visual(v,r){
  if(t==='words')return wordChoices(p,r);
  if(t==='object')return '<div class="visual-row replay-clue">'+replayObjectArt(replayObjects[Number(p[0])],answered||!!feedback)+'</div>';
  if(t==='outline')return '<div class="visual-row shape-board">'+shapeArt(p[0])+'</div>';
- if(t==='named-shape')return '<div class="visual-row replay-clue replay-spoken" aria-hidden="true">◖ ♪</div>';
+ if(t==='named-shape')return '';
  const shapes=t==='shapes'?['circle','triangle','square']:[...p,'?'];
  return '<div class="visual-row shape-board">'+shapes.map(shapeArt).join('')+'</div>';
 }

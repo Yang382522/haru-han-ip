@@ -14,7 +14,7 @@ function bank(){return Math.max(0,earned()-model.spent)}
 function save(note=''){try{localStorage.setItem(key,JSON.stringify(model));announce(note)}catch{announce('이 기기에 저장하지 못했어요. 보호자 모드에서 기록을 백업해 주세요.')}draw()}
 function pill(s){return '<span class="pill">'+esc(s)+'</span>'}
 function b(label,action,id='',klass='',disabled=false){return '<button type="button" class="'+klass+'" data-action="'+action+'" data-id="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
-function art(name){return '<svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="./drawings.svg#'+name+'"></use></svg>'}
+function art(name){return leafScene(name==='pen'?'draw-picture':'leaf','tile-picture')}
 const mode=()=>page==='detail'?getCurrent()?.kind:page;
 const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){

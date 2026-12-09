@@ -8,30 +8,9 @@ const replayObjects=[
  ['창문','square','#6d99a1','#d0e6d7','window'],['네모 쿠션','square','#ab7966','#efd1af','cushion'],['손수건','square','#79937a','#e1dca8','cloth'],['네모 블록','square','#a588b7','#eccce0','block'],['타일','square','#789793','#b9d5ca','tile'],['네모 선물 상자','square','#b57870','#eed1a5','gift']
 ];
 function replayObjectArt(o,edge=false){
- const [name,type,main,light,kind]=o;
- const shapes={circle:'<circle cx="80" cy="73" r="43"/>',triangle:'<path d="M80 26l50 88H30Z"/>',square:'<rect x="39" y="32" width="82" height="82" rx="4"/>'};
- const outline=shapes[type].replace('/>',' pathLength="100"/>');
- const detail={
-  wheel:'<circle cx="80" cy="73" r="25"/><path d="M80 48v50m-25-25h50m-43-18 36 36m0-36L62 91"/><circle cx="80" cy="73" r="7" fill="'+light+'"/>',
-  plate:'<circle cx="80" cy="73" r="32"/><circle cx="80" cy="73" r="27" opacity=".42"/>',
-  moon:'<circle cx="72" cy="64" r="12" fill="#fff2bf" stroke="none"/><circle cx="98" cy="83" r="8" fill="#fff2bf" stroke="none"/><circle cx="63" cy="96" r="5" fill="#fff2bf" stroke="none"/>',
-  button:'<circle cx="80" cy="73" r="32"/><path d="M71 65h1m16 0h1m-18 16h1m16 0h1" stroke-width="8" stroke-linecap="round"/>',
-  clock:'<circle cx="80" cy="73" r="34"/><path d="M80 47v5m0 42v5M54 73h5m42 0h5M80 59v14l13 6" stroke-linecap="round"/>',
-  mirror:'<circle cx="80" cy="73" r="35" fill="'+light+'"/><path d="M55 76l26-25m-20 40 35-32" stroke="#fff" opacity=".8"/>',
-  flag:'<path d="M46 100h67L80 43Z" fill="'+light+'" stroke="none"/><path d="M79 27v-7" stroke-linecap="round"/>',
-  tent:'<path d="M61 113l19-44 21 44Z" fill="'+light+'"/><path d="M80 70v44"/>',
-  roof:'<path d="M44 95h73m-60-20h47M68 55h25m-20 20-7 20m23 0-5 19" stroke-width="2"/><rect x="69" y="90" width="22" height="24" rx="2" fill="'+light+'"/>',
-  toast:'<path d="M80 41l38 66H42Z" fill="'+light+'"/><path d="M62 88q10-6 17 0t18 0" opacity=".72"/>',
-  kite:'<path d="M80 26v88m-49-1 49-32 50 32" stroke="'+light+'"/><path d="M80 114q-14 13 7 22" stroke-linecap="round"/>',
-  music:'<path d="M80 44l34 57H47Z" stroke="'+light+'" stroke-width="5"/><circle cx="80" cy="26" r="5" fill="'+light+'"/>',
-  window:'<rect x="49" y="41" width="62" height="64" rx="2" fill="'+light+'"/><path d="M80 40v65M48 72h64"/><path d="M52 62l10-12m27 46 17-16" stroke="#fff"/>',
-  cushion:'<rect x="48" y="41" width="64" height="64" rx="7" stroke="'+light+'" stroke-dasharray="5 5"/><circle cx="80" cy="73" r="9" fill="'+light+'"/>',
-  cloth:'<path d="M50 42v62m12-62v62m36-62v62m12-62v62M50 51h60M50 63h60M50 95h60" stroke="'+light+'" stroke-width="3"/>',
-  block:'<path d="M51 52h58v50H51z" fill="'+light+'"/><path d="M51 52l9-10m49 10 4-10m-4 60 4 6" opacity=".55"/>',
-  tile:'<rect x="48" y="41" width="64" height="64" rx="2" fill="'+light+'"/><path d="M80 47l26 26-26 26-26-26Z" fill="'+main+'"/><circle cx="80" cy="73" r="9" fill="'+light+'"/>',
-  gift:'<path d="M39 65h82v15H39Z M73 32h14v82H73Z" fill="'+light+'" stroke="none"/><path d="M80 42q-29-6-15-15 11-6 15 15 3-21 15-15 14 9-15 15Z" fill="'+light+'"/>'
- }[kind];
- return '<svg class="replay-obj" viewBox="0 0 160 147" role="img" aria-label="'+esc(name)+'"><rect x="4" y="3" width="152" height="137" rx="20" fill="#f8efdb"/><ellipse cx="80" cy="122" rx="55" ry="7" fill="#ac8965" opacity=".24"/><g fill="'+main+'" stroke="#674f45" stroke-width="3.3">'+shapes[type]+'</g><g fill="none" stroke="#674f45" stroke-width="2.6">'+detail+'</g>'+(edge?'<g class="paper-edge" fill="none" stroke="#f5edc9" stroke-width="5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="0">'+outline+'</g>':'')+'</svg>';
+ const [name,type,,,kind]=o;
+ const key=({plate:'shape-plate',cloth:'shape-cloth'})[kind]||kind;
+ return '<span class="replay-obj leaf-shape-reference type-'+type+(edge?' leaf-shape-highlight':'')+'" role="img" aria-label="'+esc(name)+'">'+leafScene(key)+'</span>';
 }
 function replayShuffle(list){
  const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
@@ -109,13 +88,7 @@ nuriPools['art-echo-sounds']=replayBeat([['낮은 종','●',330],['높은 종',
 nuriPools['rhythm']=replayBeat([['숲빛 북','●',350],['햇빛 북','◆',490]],'rhythm-');
 const positionDirs=[['앞','front'],['뒤','back'],['안','inside'],['위','up'],['옆','side']];
 const positionSay=['상자 앞에 있는 토끼를 골라요.','상자 뒤에 있는 토끼를 골라요.','상자 안에 있는 토끼를 골라요.','상자 위에 있는 토끼를 골라요.','상자 옆에 있는 토끼를 골라요.'];
-function posBunny(where){
- if(where!=='front'&&where!=='back')return rabbitPlace(where);
- const rabbit='<g fill="#f5e8e2" stroke="#665461" stroke-width="3"><ellipse cx="78" cy="75" rx="5" ry="17"/><ellipse cx="91" cy="75" rx="5" ry="17"/><ellipse cx="84" cy="97" rx="20" ry="17"/><path d="M77 95h1m11 0h1" stroke-linecap="round"/></g>';
- const box='<path d="M37 70l17-14h75l14 14v47H37Z" fill="#bd9069" stroke="#785a43" stroke-width="4"/><path d="M37 71h106m-90-14 0 14" stroke="#edcd9f" stroke-width="3"/>';
- const behind=rabbit.replace('<g fill','<g transform="translate(41 -32)" fill');
- return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 148"><rect width="180" height="148" rx="19" fill="#efe1c9"/><ellipse cx="90" cy="124" rx="68" ry="8" fill="#d6bb9a"/>'+(where==='front'?box+rabbit:behind+box)+'</svg>');
-}
+function posBunny(where){return rabbitPlace(where)}
 nuriPools['leaf-position']=[[0,2,4],[1,3,4]].map((ns,g)=>ns.map(i=>({key:'pos-'+g+'-'+i,say:positionSay[i],cards:positionDirs.map(([n,k])=>['상자 '+n,posBunny(k)]),answer:i,hint:'상자와 토끼가 있는 자리를 살펴봐요.',win:'상자와 토끼의 자리를 찾았어요.'})));
 const replayPools={shape:shapePool,count:countPool,compare:comparePool,give:orderPool,pattern:patternPool,...nuriPools};
 let replayActive=null;
@@ -162,6 +135,5 @@ function replayToken(key){
  return item?paperChoice(item[2],item[1])||apple:apple;
 }
 function replayApple(key){
- const t={gold:['#d7ac46','#efd077','#b98727'],green:['#7c9b55','#abbb67','#577c4b']}[key];
- return t?apple.replace('#c3523f',t[0]).replace('#e67e59',t[1]).replace('#a53731',t[2]):apple;
+ return ['gold','green'].includes(key)?apple.replace('leaf-apple.webp','leaf-apple-'+key+'.webp'):apple;
 }

@@ -55,8 +55,8 @@ const NATURE_EXPANSION=[
   id:'nature-seed',title:'콩 한 알이 자라요',intro:'씨앗, 뿌리, 싹이 나타나는 모습을 차례대로 살펴봐요.',photo:'calm',
   topic:'자연과 더불어 살기',level:2,
   rounds:[
-   {say:'물기를 머금은 콩에서 실처럼 흰 부분이 나왔어요. 나중에 물을 빨아들이는 이 부분은 무엇일까요?',show:[['흰 줄이 나왔어요','./nature-root.svg']],cards:[['꽃','🌼'],['뿌리','./nature-root.svg']],answer:1,hint:'아직 꽃은 피지 않았고, 흙 쪽으로 뻗는 부분이 먼저 나와요.',win:'콩에서 작은 뿌리가 먼저 나왔어요.'},
-   {say:'콩이 자란 그림을 가장 처음부터 차례로 눌러 봐요.',cards:[['잎이 난 작은 싹','./nature-sprout.svg'],['아직 갈라지지 않은 콩','./nature-seed.svg'],['흰 뿌리가 나온 콩','./nature-root.svg']],goal:[1,2,0],memory:false,hint:'처음에는 콩 한 알만 있어요. 콩이 갈라지고 나면 뿌리가 먼저 보여요.',win:'콩 한 알에서 뿌리가 나오고, 그 뒤 잎이 열렸어요.'}
+   {say:'물기를 머금은 콩에서 실처럼 흰 부분이 나왔어요. 나중에 물을 빨아들이는 이 부분은 무엇일까요?',show:[['흰 줄이 나왔어요','scene:bean-root']],cards:[['꽃','🌼'],['뿌리','scene:bean-root']],answer:1,hint:'아직 꽃은 피지 않았고, 흙 쪽으로 뻗는 부분이 먼저 나와요.',win:'콩에서 작은 뿌리가 먼저 나왔어요.'},
+   {say:'콩이 자란 그림을 가장 처음부터 차례로 눌러 봐요.',cards:[['잎이 난 작은 싹','scene:bean-sprout'],['아직 갈라지지 않은 콩','scene:bean-seed'],['흰 뿌리가 나온 콩','scene:bean-root']],goal:[1,2,0],memory:false,hint:'처음에는 콩 한 알만 있어요. 콩이 갈라지고 나면 뿌리가 먼저 보여요.',win:'콩 한 알에서 뿌리가 나오고, 그 뒤 잎이 열렸어요.'}
   ]
  },
  {
@@ -79,8 +79,8 @@ const NATURE_EXPANSION=[
   id:'nature-leaf',title:'모양이 닮은 나뭇잎',intro:'색이 달라도 모양이 닮을 수 있어요. 나뭇잎을 나누어 봐요.',photo:'pattern',
   topic:'생활 속에서 탐구하기',level:2,
   rounds:[
-   {say:'빨간 단풍잎이 있어요. 색 말고 뾰족하게 갈라진 모양이 같은 잎을 골라요.',show:[['빨간 단풍잎','./nature-leaf-red.svg']],cards:[['뾰족하게 갈라진 노란 잎','./nature-leaf-gold.svg'],['길쭉한 갈색 잎','./nature-leaf-ochre.svg']],answer:0,hint:'손가락처럼 여러 갈래로 뻗었는지 보세요.',win:'두 잎 모두 뾰족한 끝이 여러 개예요.'},
-   {say:'이번에는 길쭉한 잎과 모양이 비슷한 것을 골라요. 잎 끝을 유심히 봐요.',show:[['길쭉한 초록 잎','./nature-leaf-green.svg']],cards:[['갈라진 단풍잎','./nature-leaf-gold.svg'],['길쭉한 갈색 잎','./nature-leaf-ochre.svg']],answer:1,hint:'작은 잎 한 장을 보세요. 가운데가 넓고 끝이 좁아져요.',win:'길쭉한 잎끼리 모양이 닮았어요.'}
+   {say:'빨간 단풍잎이 있어요. 색 말고 뾰족하게 갈라진 모양이 같은 잎을 골라요.',show:[['빨간 단풍잎','scene:red-maple']],cards:[['뾰족하게 갈라진 노란 잎','scene:gold-maple'],['길쭉한 갈색 잎','scene:ochre-leaf']],answer:0,hint:'손가락처럼 여러 갈래로 뻗었는지 보세요.',win:'두 잎 모두 뾰족한 끝이 여러 개예요.'},
+   {say:'이번에는 길쭉한 잎과 모양이 비슷한 것을 골라요. 잎 끝을 유심히 봐요.',show:[['길쭉한 초록 잎','scene:green-leaf']],cards:[['갈라진 단풍잎','scene:gold-maple'],['길쭉한 갈색 잎','scene:ochre-leaf']],answer:1,hint:'작은 잎 한 장을 보세요. 가운데가 넓고 끝이 좁아져요.',win:'길쭉한 잎끼리 모양이 닮았어요.'}
   ]
  }
 ];

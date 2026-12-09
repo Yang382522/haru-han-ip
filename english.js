@@ -1,9 +1,9 @@
 'use strict';
 /* Family extension: English through listening, pointing and repeating. No microphone or account. */
 const EN_CUE={point:'영어를 듣고 그림을 골라요.',move:'영어를 듣고 같은 동작을 찾아요.',hello:'그림을 눌러 영어 인사를 들어요.',kind:'그림을 눌러 짧은 영어를 들어요.',try:'영어를 다시 듣고 골라 봐요.'};
-const enSvg=(content)=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 116">'+content+'</svg>');
-const enSwatch=(c,d)=>enSvg('<path d="M13 79c9-17 16 1 22-14l19-27q11-14 26-16 16 1 29 12l30 22q16 12 6 24-10 12-23 3-10 18-24 5-16 14-28-1-10 18-22 4-9 11-21 5L14 88Z" fill="'+c+'"/><path d="M31 74q22-10 35-29 11-14 29-10" fill="none" stroke="'+d+'" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>');
-const enNumber=(n)=>enSvg('<rect x="8" y="11" width="144" height="94" rx="18" fill="#efe5c9"/><rect x="13" y="16" width="134" height="84" rx="15" fill="#faf1d9"/>'+[[48,42],[80,42],[112,42],[63,72],[97,72]].slice(0,n).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="11" fill="#b78956"/><circle cx="'+(x-3)+'" cy="'+(y-3)+'" r="4" fill="#dbb47f"/>').join(''));
+// Colors are themselves the clue, and number choices show real, countable painted objects.
+const enSwatch=(_c,_d,k)=>'scene:'+k+'-button';
+const enNumber=n=>'quantity:'+n;
 const EN_BANK={
  'english-animals':[
   ['토끼','🐇','Find the rabbit.','Rabbit!'],['오리','🦆','Find the duck.','Duck!'],['고양이','🐈','Find the cat.','Cat!'],['곰','🐻','Find the bear.','Bear!'],['거북이','🐢','Find the turtle.','Turtle!'],['나비','🦋','Find the butterfly.','Butterfly!'],['코끼리','🐘','Find the elephant.','Elephant!'],['기린','🦒','Find the giraffe.','Giraffe!']
@@ -12,7 +12,7 @@ const EN_BANK={
   ['사과','🍎','Find the apple.','Apple!'],['바나나','🍌','Find the banana.','Banana!'],['배','🍐','Find the pear.','Pear!'],['오렌지','🍊','Find the orange.','Orange!'],['딸기','🍓','Find the strawberry.','Strawberry!'],['레몬','🍋','Find the lemon.','Lemon!']
  ],
  'english-colors':[
-  ['빨강',enSwatch('#ad4b4c','#e28b77'),'Find red.','Red!'],['파랑',enSwatch('#3f77a9','#83aaca'),'Find blue.','Blue!'],['노랑',enSwatch('#dbaa2d','#f4d879'),'Find yellow.','Yellow!'],['초록',enSwatch('#608352','#a3be80'),'Find green.','Green!'],['주황',enSwatch('#d28242','#efb773'),'Find orange.','Orange!'],['보라',enSwatch('#865e8c','#b997b3'),'Find purple.','Purple!']
+  ['빨강',enSwatch(null,null,'red'),'Find red.','Red!'],['파랑',enSwatch(null,null,'blue'),'Find blue.','Blue!'],['노랑',enSwatch(null,null,'yellow'),'Find yellow.','Yellow!'],['초록',enSwatch(null,null,'green'),'Find green.','Green!'],['주황',enSwatch(null,null,'orange'),'Find orange.','Orange!'],['보라',enSwatch(null,null,'purple'),'Find purple.','Purple!']
  ],
  'english-numbers':[
   ['하나',enNumber(1),'Find one.','One!'],['둘',enNumber(2),'Find two.','Two!'],['셋',enNumber(3),'Find three.','Three!'],['넷',enNumber(4),'Find four.','Four!'],['다섯',enNumber(5),'Find five.','Five!']

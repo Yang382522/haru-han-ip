@@ -11,7 +11,7 @@ const EVERYDAY_EXPANSION=[
  {say:'상자 옆에 있는 토끼를 골라요.',cards:[['상자 옆',rabbitPlace('side')],['상자 위',rabbitPlace('up')],['상자 안',rabbitPlace('inside')]],answer:0,hint:'상자 밖에서 서로 나란히 있어요.',win:'토끼가 상자 옆에 있어요.'}]},
 {id:'leaf-friend-ask',group:'feelings',level:1,title:'같이 놀고 싶을 때',intro:'그림마다 눌러 보고, 친구에게 할 말을 들어요.',coverSymbols:['🧸','🫶','🧱'],rounds:[
  {say:'친구가 블록으로 다리를 만들고 있어요. 무슨 말로 시작할까요?',show:[['블록 놀이','🧱']],free:true,cards:[['함께 놀기','🤝'],['옆에서 만들기','🏠'],['도와주기','🫶']],effects:['나도 같이 다리를 만들어도 돼?','나는 여기 옆에서 집을 만들어 볼게.','다리에 필요한 블록 같이 찾아줄까?']},
- {say:'친구는 지금 혼자 해보고 싶대요. 어떤 말을 골라볼까요?',show:[['각자 해보는 시간','🪴']],free:true,cards:[['내 놀이 찾기','🎨'],['나중에 묻기','🕰️']],effects:['알겠어. 나는 그림을 그릴게.','그래, 나중에 같이 하고 싶으면 알려 줘.']}]},
+ {say:'친구는 지금 혼자 해보고 싶대요. 어떤 말을 골라볼까요?',show:[['각자 해보는 시간','🪴']],free:true,cards:[['내 놀이 찾기','🎨'],['혼자 할 시간을 주기','🕰️']],effects:['알겠어. 나는 그림을 그릴게.','그래, 나중에 같이 하고 싶으면 알려 줘.']}]},
 {id:'leaf-happy-help',group:'feelings',level:2,title:'친구가 속상할 때',intro:'친구의 표정을 보고 건넬 말을 들어요.',coverSymbols:['💧','🫶','🧸'],rounds:[
  {say:'친구가 만든 탑이 넘어졌어요. 어떤 말을 건네 볼까요?',show:[['속상한 얼굴', './art-emotion.webp']],free:true,cards:[['괜찮아?','💬'],['다시 쌓을까?','🧱'],['옆에 있을까?','🫶']],effects:['탑이 무너져서 속상해? 괜찮아?','원하면 나랑 같이 다시 쌓아볼까?','잠깐 네 옆에 있어도 돼?']},
  {say:'친구가 잠깐 혼자 있고 싶대요. 서로 편한 방법을 골라봐요.',free:true,cards:[['잠시 기다리기','⏳'],['어른 부르기','🙋']],effects:['알겠어. 준비되면 말해줘.','많이 힘들어 보이면 선생님께 같이 도움을 구해요.']}]},
@@ -37,9 +37,4 @@ const EVERYDAY_EXPANSION=[
  {say:'앉아서 한 손으로 공중에 움직임을 그려요. 어떤 모양을 해 볼까요?',free:true,cards:[['둥근 원','⭕'],['물결','〰️']],effects:['손끝이 동그랗게 여행해요. 편한 크기로 원을 그려요.','손끝을 살짝 위아래로 움직여 물결을 그려요.']},
  {say:'이번에는 두 손으로 모양을 골라요. 편하게 닿는 만큼만 해봐요.',free:true,cards:[['작은 산','⛰️'],['길게 뻗은 길','↔️']],effects:['두 손끝을 가까이 모아 작은 산을 만들어요.','두 손을 몸 가까이에서 천천히 옆으로 벌려 길을 만들어요.']}]}
 ];
-function rabbitPlace(where){
- const [x,y]=({up:[86,35],inside:[84,89],side:[148,78]})[where];
- const box='<path d="M49 81h73l-6 55H57z" fill="#c3966c" stroke="#644833" stroke-width="4"/><path d="M52 88h68" stroke="#f2c99f" stroke-width="4"/>';
- const bunny='<g transform="translate('+x+' '+y+')" stroke="#665461" stroke-width="3" fill="#fff0e7"><ellipse cx="-8" cy="-11" rx="5" ry="15"/><ellipse cx="7" cy="-11" rx="5" ry="15"/><ellipse cy="10" rx="17" ry="14"/><path d="M-7 9h1m12 0h1" stroke-linecap="round"/></g>';
- return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 148"><rect width="180" height="148" rx="20" fill="#efe1c9"/><ellipse cx="90" cy="133" rx="68" ry="7" fill="#d6bb9a"/>'+(where==='inside'?'<path d="M49 80h73v40H49z" fill="#aa805e"/>'+bunny+box.replace('M49 81h73','M49 96h73'):box+bunny)+'</svg>');
-}
+function rabbitPlace(where){return 'scene:bunny-'+where;}

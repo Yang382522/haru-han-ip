@@ -99,3 +99,43 @@ body{background:radial-gradient(ellipse at 80% -18%,#dce7cd 0,transparent 48rem)
 .book-tone-english .book-choice.try-again{border-color:#bc9360;background:#faf0da}
 .english-echo{color:#274f45;font-size:clamp(1.12rem,3.2vw,1.6rem);font-weight:800;display:inline-block;margin-right:.45rem}
 .english-meaning{color:#4e6257;font-size:.83rem;font-weight:650;white-space:nowrap}
+
+/* Picture-book selections: artwork is the hit target, not a drawn symbol. */
+.leaf-scene{position:relative;display:inline-block;vertical-align:middle;width:100%;aspect-ratio:1;isolation:isolate;overflow:hidden;border-radius:13px;background:#efe2cd}
+.leaf-scene>img{position:absolute;max-width:none!important;max-height:none!important;object-fit:fill!important;width:calc(var(--cols)*100%)!important;height:calc(var(--rows)*100%)!important;left:calc(var(--left)*100%);top:calc(var(--top)*100%);border-radius:0!important;pointer-events:none;user-select:none}
+.leaf-single{width:100%;height:100%;object-fit:contain;border-radius:13px}
+.book-choice-art:has(>.leaf-scene){height:auto;width:min(100%,140px)}
+.book-choice-art>.leaf-scene{width:100%;height:auto}
+.leaf-social .book-choices{gap:clamp(7px,2vw,20px)}
+.leaf-social .book-choice{padding:5px; flex:1 1 28%;min-width:0;max-width:220px;min-height:0;border-radius:17px}
+.leaf-social .book-choice-art{width:100%;height:auto}
+.leaf-social .book-choice-art>.leaf-scene{width:100%}
+.leaf-social .book-choice-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.leaf-social .book-choices:has(>.picked) .book-choice.picked{border-width:2px;padding:4px}
+.book-response .leaf-scene{max-width:118px}
+.nur-figures .leaf-scene,.book-inspiration .leaf-scene{width:min(100%,128px)}
+.nur-order .leaf-scene{width:100%;max-width:42px;border-radius:7px}
+.leaf-experiment .leaf-scene{width:min(100%,270px);margin:auto;display:block}
+.leaf-shape-reference{display:inline-block;width:min(100%,155px)}
+.leaf-shape-highlight .leaf-scene{box-shadow:0 0 0 3px #bdc8a1}
+.choice-equal-img{display:inline-flex;gap:4px;width:100%;max-width:112px}
+.choice-equal-img>.leaf-scene{width:48%;border-radius:6px}
+.choice-word>.leaf-scene,.fruit-token>.leaf-scene,.fruit-button>.leaf-scene{width:min(100%,82px)}
+.leaf-shape{display:inline-block;width:clamp(44px,10vw,82px);vertical-align:middle}
+.tile-picture{width:64px;max-width:100%}
+.leaf-count-objects{display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center;width:100%}
+.leaf-count-objects>.paper-object{width:min(29%,38px);max-width:none}
+.leaf-sample-plate{display:flex;align-items:center;justify-content:center;width:50%;padding:2px;background:#f2e4c6;border:1px solid #d1b88e;border-radius:50%}
+.leaf-sample-plate :is(.leaf-scene,.paper-object){width:36%;border-radius:8px}
+
+.sound-pad .pad-picture{width:min(100%,110px);margin-inline:auto}
+.breath-flower .breath-picture{position:relative;width:100%;height:auto;aspect-ratio:1;inset:auto;transform:none;border:none;border-radius:50%;overflow:hidden}
+.breath-flower .breath-picture>img{border-radius:0}
+.drop-basket{background:#e5c69f url("./leaf-basket.webp") center 38%/cover no-repeat;border:none}
+.basket-empty{background:#fff3d7e6;padding:5px 12px;border-radius:24px;color:#624328}
+.leaf-shape-reference{position:relative}
+.leaf-shape-highlight.type-circle::after{content:"";position:absolute;inset:12%;border:2px dashed #fff2d0;border-radius:50%;filter:drop-shadow(0 0 2px #544a30);pointer-events:none}
+.leaf-shape-highlight.type-square::after{content:"";position:absolute;inset:12%;border:2px dashed #fff2d0;border-radius:3px;filter:drop-shadow(0 0 2px #544a30);pointer-events:none}
+.leaf-shape-highlight.type-triangle::after{content:"";position:absolute;inset:10%;background:#f8e6b8;clip-path:polygon(50% 1%,99% 94%,1% 94%,50% 1%,50% 8%,7% 90%,93% 90%,50% 8%);opacity:.92;pointer-events:none}
+.leaf-cover{display:block;width:100%}
+.book-page-icon .leaf-scene{display:block}

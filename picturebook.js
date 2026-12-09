@@ -59,6 +59,9 @@ const BOOK_COPY={
  lightOn:'불을 켜니 그림자가 보여요.',lightOff:'불을 끄니 그림자가 안 보여요.'
 };
 function bookCover(name,alt=''){
+ const painted={'leaf-my-boundary':'wave-greeting','leaf-friend-ask':'ask-join','leaf-happy-help':'sad-tower','english-hello':'meet-friend','english-kind-words':'get-water'}[name];
+ if(painted&&typeof leafScene==='function')return alt?'<span class="leaf-cover" role="img" aria-label="'+esc(alt)+'">'+leafScene(painted)+'</span>':leafScene(painted);
+
  const key=bookScenes[name]||name, p=BOOK_COVERS[key];
  if(!p)return '';
  const [s,x,y]=p;

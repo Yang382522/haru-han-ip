@@ -83,13 +83,13 @@ function studioDetail(a){
  const running=sceneRun, phase=c.rounds[scenePos], intro=!running&&(!scenePos||c.mode==='rhythm');
  let artHtml='', label='', action='', counter='';
  if(c.mode==='rhythm'){
-  const soundPads=['숲빛 북','햇빛 북'].map((n,i)=>'<button type="button" aria-label="'+n+'" class="sound-pad pad-'+i+(sceneFlash===i?' lit':'')+'" data-action="rhythm-pad" data-id="'+i+'" '+(sceneRun?'disabled':'')+'><span class="pad-symbol" aria-hidden="true">'+(i===0?'●':'◆')+'</span><span>'+n+'</span></button>').join('');
+  const soundPads=['숲빛 북','햇빛 북'].map((n,i)=>'<button type="button" aria-label="'+n+'" class="sound-pad pad-'+i+(sceneFlash===i?' lit':'')+'" data-action="rhythm-pad" data-id="'+i+'" '+(sceneRun?'disabled':'')+'>'+leafScene(i===0?'drum-green':'drum-gold','pad-picture')+'<span>'+n+'</span></button>').join('');
   label=sceneHint||'북소리를 따라 눌러요';artHtml='<div class="sound-pads">'+soundPads+'</div><div class="beat-progress" aria-label="'+rhythmAt+'개 맞혔어요">'+phase.map((n,i)=>'<span class="'+(i<rhythmAt?'filled':'')+'"></span>').join('')+'</div>';
   action=b(sceneRun?'들어 보세요':sceneHint?'다시 듣기':'소리 들려줘','rhythm-demo','','primary',sceneRun);
  }else{
   const [image,title,line,seconds,kind]=phase;
   label=(intro&&c.mode!=='wash')?(c.mode==='breath'?'꽃의 움직임을 따라 숨 쉬어요':'그림을 보고 준비해요'):title;
-  if(c.mode==='breath')artHtml='<div class="breath-stage '+(running?'breath-'+kind:'')+'" style="--phase-time:'+seconds+'s"><div class="breath-flower" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<span style="--petal:'+i+'"></span>').join('')+'<i></i></div></div>';
+  if(c.mode==='breath')artHtml='<div class="breath-stage '+(running?'breath-'+kind:'')+'" style="--phase-time:'+seconds+'s"><div class="breath-flower" aria-hidden="true">'+leafScene('sunflower','breath-picture')+'</div></div>';
   else artHtml='<div class="pose-stage cue-'+kind+(c.mode==='wash'?' wash-scene':'')+'">'+picture(image,title)+(kind==='timer'?'<div class="soap-bubbles" aria-hidden="true"><i></i><i></i><i></i></div>':'')+'</div>';
   if(running&&seconds)counter='<div class="cue-meter" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="'+seconds+'" aria-valuenow="'+seconds+'"><i></i></div>'+(kind==='timer'?'<p class="wash-seconds"><strong id="scene-seconds">20</strong>초</p>':'');
   action=c.mode==='wash'?(kind==='prep'?(running?b('잠깐 멈추기','studio-pause','','quiet'):b('손 씻기 시작','studio-begin','','primary')):kind==='rinse'?b('손 씻기 끝','studio-finish','','primary'):b('잠깐 멈추기','studio-pause','','quiet')):running?b('그만하기','studio-restart','','quiet'):b('시작','studio-begin','','primary');
