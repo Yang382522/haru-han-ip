@@ -111,6 +111,7 @@ view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
  if(a==='home-section'&&page==='menu'){const section=HOME_SECTIONS.find(s=>s.id===id);const head=section&&document.getElementById('home-title-'+section.id);if(head){head.focus({preventScroll:true});const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;head.closest('section').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}return}
+ if(a==='video-play'&&page==='videos'){openVideo(id);return}
  if(a==='video-jump'&&page==='videos'){
   const t=document.getElementById('videos-title-'+id);
   if(t){t.focus({preventScroll:true});t.closest('section')?.scrollIntoView({block:'start'})}
