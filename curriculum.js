@@ -50,7 +50,7 @@ function experimentScene(a,i){
 }
 function curriculumPreview(a){
  if(a.kind!=='curriculum')return null;
- return a.rounds.map(r=>({caption:r.say,html:isExperiment(a,r)?experimentScene(a,0):nurseryFigures(r.show?.length?r.show:r.cards)}));
+ return (typeof replayExample==='function'?replayExample(a):a.rounds).map(r=>({caption:r.say,html:isExperiment(a,r)?experimentScene(a,0):nurseryFigures(r.show?.length?r.show:r.cards)}));
 }
 function nurseryPaint(r){return '<div class="nur-paint">'+(isSceneArt(r.show?.[0]?.[1])?'<img class="nur-paint-reference" src="'+esc(r.show[0][1])+'" alt="">':'')+'<canvas id="nurseryCanvas" aria-label="손가락으로 그림 그리는 도화지"></canvas></div>'+b('도화지 지우기','nur-clear','','quiet')}
 function curriculumView(a){
@@ -93,9 +93,9 @@ function nurseryFeedback(msg,read=true){nurseryResult=msg;draw();if(read)readLin
 function curriculumAction(a,action,id){
  if(a?.kind!=='curriculum'||page!=='detail')return false;
  const r=nurseryCurrent(a);
- if(action==='narrate'){readLine(nurseryPrompt(a),true);return true}
+ if(action==='narrate'){readLine(r?.say||soundText[7],true);return true}
  if(!action.startsWith('nur-'))return false;
- if(action==='nur-restart'){nurseryReset(true);draw();travelPrompt();return true}
+ if(action==='nur-restart'){beginReplay(byId(a.id));nurseryReset(true);draw();travelPrompt();return true}
  if(!r)return true;
  if(action==='nur-demo'){nurseryDemoPlay(r);return true}
  if(action==='nur-undo'){nurseryTrade=[];nurseryPick=-1;nurseryResult='';draw();return true}

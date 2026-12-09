@@ -172,7 +172,7 @@ function onStudio(action,id,a){
  if(!isStudio(a)||page!=='detail')return false;
  switch(action){
   case 'narrate':readLine(studioSay(a),true);break;
-  case 'studio-restart':resetStudio();draw();readLine(studioWelcome(a));break;
+  case 'studio-restart':if(a.id==='rhythm')beginReplay(byId(a.id));resetStudio();draw();readLine(studioWelcome(a));break;
   case 'studio-pause':resetStudio();draw();break;
   case 'studio-begin':
    resetStudio();startScenePhase(a);break;

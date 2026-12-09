@@ -26,3 +26,7 @@
 .admin-nuri-tag{display:block;font-size:.83rem;margin-top:.35rem;color:#365b49;font-weight:700}
 @keyframes nur-bob{50%{transform:translate(17px,-3px)}}@keyframes nur-sink{from{transform:translateY(-69px)}}@keyframes nur-roll{from{transform:translate(-274px,-66px) rotate(-325deg)}}@keyframes nur-slide{from{transform:translate(-270px,-68px)}}@keyframes nur-spread{from{transform:scale(.14)}}@keyframes nur-drop{from{transform:translateY(-94px)}}
 @media(prefers-reduced-motion:reduce){.nur-experiment svg *{animation:none!important}}
+.replay-clue{justify-content:center;align-items:center;min-height:8rem}.replay-clue .replay-obj{width:min(100%,220px);height:auto}.replay-spoken{color:#3e7662;font-size:3rem;min-height:6rem}
+.object-answer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4rem}.object-answer .replay-obj{width:100%;max-width:150px;height:auto;pointer-events:none}.object-answer .replay-obj g{stroke-linejoin:round}
+.count-token-symbol{font-size:clamp(1.5rem,8vw,4.25rem);display:block;line-height:1.09;filter:drop-shadow(0 2px 1px #79624435)}.compare-tray .count-token-symbol{font-size:clamp(1.35rem,5vw,2.65rem)}
+@media(max-width:415px){.object-answer{padding:.4rem .25rem}.replay-clue .replay-obj{width:145px}.replay-clue{min-height:6rem}}
