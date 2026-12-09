@@ -126,7 +126,10 @@ function replayRound(r,id){
  const choices=['compare','count','give'].includes(id)?r.choices:replayShuffle(r.choices);
  return {...r,choices,answer:choices.indexOf(r.correct)};
 }
-function beginReplay(a){const rounds=replayDeck(a);replayActive=rounds&&{id:a.id,rounds};if(rounds&&a.id==='rhythm')studioActivities.rhythm.rounds=rounds.map(r=>r.goal)}
+function beginReplay(a){
+ const rounds=a.id==='count'&&typeof showOtherPlay==='function'&&!showOtherPlay()
+  ?[1,2,3].map(n=>{const sample=replayShuffle(countPool[0].filter(r=>r.correct===String(n)))[0];return {...sample,choices:['1','2','3'],answer:n-1}})
+  :replayDeck(a);replayActive=rounds&&{id:a.id,rounds};if(rounds&&a.id==='rhythm')studioActivities.rhythm.rounds=rounds.map(r=>r.goal)}
 function replayExample(a){return replayPools[a.id]?replayPools[a.id].map(set=>replayRound(set[0],a.id)):a.rounds}
 function replayCount(a){if(!replayPools[a.id])return 0;return new Set(replayPools[a.id].flat().map(r=>r.key)).size}
 function replayLineList(){return [...new Set([...Object.values(replayVoice),...replayOrderVoice.slice(1),'들은 말을 한 번 더 들어 봐요.','그림을 찾았어요!','이야기를 먼저 한 일부터 다시 들어봐요.','그림이 이야기 순서로 모였어요.','상자와 토끼가 있는 자리를 살펴봐요.','상자와 토끼의 자리를 찾았어요.',...Object.values(nuriPools).flat(2).map(r=>r.say)])]}

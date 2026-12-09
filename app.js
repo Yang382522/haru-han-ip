@@ -6,7 +6,7 @@ const day=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFul
 const uid=()=>crypto.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
 const fresh=()=>JSON.parse(JSON.stringify(initial));
 let model=fresh();try{const src=localStorage.getItem(key);if(src)model=validate(JSON.parse(src))}catch{announce('저장된 기록을 불러오지 못했어요. 보호자 모드에서 백업을 복원할 수 있어요.')}
-let page='menu', childPage='menu', lastChildActivity='', step={}, word='나무', spoken='', voiceRun=null;
+let page='menu', childPage='menu', lastChildActivity='', step={}, word='', spoken='', voiceRun=null, tracePage='pick', traceInk=[], traceObserver=null;
 function announce(s){$('#notice').textContent=s}
 function logFor(d=day()){return model.days[d]??={}}
 function earned(){return Object.values(model.days).reduce((a,d)=>a+Object.values(d).filter(s=>s==='sticker').length,0)}
@@ -16,32 +16,47 @@ function pill(s){return '<span class="pill">'+esc(s)+'</span>'}
 function b(label,action,id='',klass='',disabled=false){return '<button type="button" class="'+klass+'" data-action="'+action+'" data-id="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
 function art(name){return leafScene(name==='pen'?'draw-picture':'leaf','tile-picture')}
 const mode=()=>page==='detail'?getCurrent()?.kind:page;
-const currentWord=()=>mode()==='voice'?spoken:word;
+const currentWord=()=>word;
+const TRACE_WORDS=[['사과','apple'],['나무','tree'],['바다','wave']];
+const tracePicture=pic=>objectPicture(pic)||paperSvg(pic);
+const traceMic='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><rect x="24" y="7" width="16" height="32" rx="8" fill="#e8bb73"/><path d="M16 29v2a16 16 0 0 0 32 0v-2M32 47v10m-9 0h18"/></svg>';
+function traceReset(){tracePage='pick';word='';spoken='';traceInk=[]}
+function traceBack(){traceReset();if(mode()==='voice')tracePage='speak';draw();focusViewHeading();travelPrompt()}
+function traceStart(value, sayWord=false){
+ const next=String(value||'').normalize('NFC').trim().slice(0,12);
+ if(!next)return;
+ if(voiceRun){const run=voiceRun;voiceRun=null;try{run.abort()}catch{}}
+ word=next;tracePage='write';traceInk=[];draw();focusViewHeading();if(sayWord)readLine(word);
+}
 function trace(){
- const isVoice=mode()==='voice';
- const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets trace-picture-options" aria-label="따라 쓸 낱말 고르기">'+[['나무','tree'],['바다','wave'],['사과','apple'],['하늘','sky']].map(([w,pic])=>'<button type="button" class="quiet trace-picture-choice" aria-pressed="'+(word===w)+'" data-action="choose" data-id="'+w+'">'+(objectPicture(pic)||paperSvg(pic))+'<span>'+w+'</span></button>').join('')+'</div>';
- return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel trace-panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
+ const pictureId=TRACE_WORDS.find(([w])=>w===word)?.[1];
+ const picture=pictureId?'<span class="trace-word-art" aria-hidden="true">'+tracePicture(pictureId)+'</span>':'';
+ if(tracePage==='speak')return '<section class="trace-practice trace-speech"><div class="trace-cue"><h1>낱말 하나 말해요</h1></div><button class="trace-mic-start primary" type="button" data-action="speak">'+traceMic+'<span>말하기</span></button><p id="voiceNote" class="muted small" role="status">마이크 버튼을 눌러요. 또는 키보드의 마이크로 말해도 돼요.</p><form data-form="trace-spoken"><label class="field">받아 적힌 낱말<input id="word" maxlength="12" value="'+esc(spoken)+'" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="예: 사과"></label><button id="voice-accept" class="primary" type="submit" '+(spoken.trim()?'':'disabled')+'>이 낱말 쓰기</button></form>'+b('다른 방법','trace-pick','','quiet',mode()==='voice')+'</section>';
+ if(tracePage==='pick')return '<section class="pick-screen trace-entry"><div class="trace-cue"><h1>그림 하나 골라요</h1>'+bookListen()+'</div><div class="pick-grid" aria-label="따라 쓸 낱말">'+TRACE_WORDS.map(([w,pic])=>pickCard(w,'choose',w,tracePicture(pic),'sage')).join('')+pickCard('말하고 쓰기','trace-speak','',traceMic,'honey')+'</div></section>';
+ if(tracePage==='done')return '<section class="trace-done">'+picture+'<div><h1>써 봤어요!</h1>'+b(mode()==='voice'?'다시 말하기':'다른 낱말 고르기','trace-pick','','primary')+'</div></section>';
+ return '<section class="trace-practice"><div class="trace-cue trace-cue-writing">'+picture+'<h1>손가락으로 써 봐요</h1>'+bookListen('낱말 듣기')+'</div><div class="trace-paper"><span class="guide">'+esc(word)+'</span><span class="trace-model"></span><canvas aria-label="'+esc(word)+' 따라 쓰기"></canvas></div><div class="trace-actions">'+b('쓰는 순서 보기','stroke-demo','','quiet',!hangulPlan(word))+b('지우기','wipe','','quiet',!traceInk.length)+b('다 했어요','trace-done','','primary',!traceInk.length)+'</div><p id="stroke-status" class="trace-status" role="status">'+(hangulPlan(word)?'':'쓰는 순서는 한글 낱말에서 볼 수 있어요.')+'</p><div class="trace-practice-footer"><details class="trace-adult"><summary>보호자: 글자 바꾸기</summary><label class="field">따라 쓸 글자<input id="word" maxlength="12" value="'+esc(word)+'" autocomplete="off" spellcheck="false"></label></details>'+b(mode()==='voice'?'다시 말하기':'다른 낱말','trace-pick','','quiet trace-other')+'</div></section>';
 }
 function say(){
  const field=$('#word'), msg=$('#voiceNote'), R=window.SpeechRecognition||window.webkitSpeechRecognition;
- field.focus();
- if(!R||!('processLocally' in R.prototype)||typeof R.available!=='function'){
-  msg.textContent='키보드의 마이크 버튼을 누르고 말해 보세요. 받아 적힌 글자가 바로 연습판에 나와요.';
-  return
- }
- if(voiceRun)return;
- msg.textContent='기기 내 한국어 인식을 확인하고 있어요.';
+ if(!field||!msg||tracePage!=='speak'||voiceRun)return;
+ const fallback=()=>{if(!msg.isConnected)return;msg.textContent='입력칸을 눌러 키보드 마이크로 말해 주세요. 받아 적히면 ‘이 낱말 쓰기’를 눌러요.';field.focus()};
+ if(!R||!('processLocally' in R.prototype)||typeof R.available!=='function'){fallback();return}
+ msg.textContent='기기에서 바로 들을 수 있는지 확인하고 있어요.';
  const settings={langs:['ko-KR'],processLocally:true};
  R.available(settings).then(status=>{
-  if(mode()!=='voice'||!msg.isConnected)return;
-  if(status!=='available'){msg.textContent='이 기기의 바로 듣기는 준비되지 않았어요. 키보드의 마이크를 눌러 말해 보세요.';return}
+  if(tracePage!=='speak'||!msg.isConnected||voiceRun)return;
+  if(status!=='available'){fallback();return}
   const r=new R();r.lang='ko-KR';r.processLocally=true;r.interimResults=false;r.maxAlternatives=1;voiceRun=r;
   r.onstart=()=>{msg.textContent='듣고 있어요. 낱말 하나를 말해 주세요.'};
-  r.onresult=e=>{if(mode()!=='voice'||!field.isConnected)return;field.value=e.results[0][0].transcript.trim().slice(0,12);field.oninput();msg.textContent='받아 적은 낱말이에요. 이제 손가락으로 써봐요.'};
-  r.onerror=()=>{msg.textContent='바로 듣기가 안 됐어요. 입력칸의 키보드 마이크를 써 보세요.'};
-  r.onend=()=>{voiceRun=null};
-  try{r.start()}catch{voiceRun=null;msg.textContent='키보드의 마이크 버튼으로 말해 보세요.'}
- }).catch(()=>{msg.textContent='키보드의 마이크 버튼으로 말해 보세요.'})
+  r.onresult=e=>{
+   if(tracePage!=='speak'||!msg.isConnected)return;
+   const value=e.results[0][0].transcript.trim().replace(/[.!?。]+$/u,'');
+   if(value){spoken=value;traceStart(value)}else fallback()
+  };
+  r.onerror=fallback;r.onnomatch=fallback;
+  r.onend=()=>{if(voiceRun===r)voiceRun=null;if(msg.isConnected&&msg.textContent.startsWith('듣고'))fallback()};
+  try{r.start()}catch{voiceRun=null;fallback()}
+ }).catch(fallback)
 }
 function fld(label,h){return '<label class="field">'+label+h+'</label>'}
 function missionForm(m={}){return '<form data-form="mission" data-id="'+esc(m.id??'')+'">'+fld('이름','<input name="title" required maxlength="50" value="'+esc(m.title)+'">')+fld('안내 문구','<input name="text" maxlength="120" value="'+esc(m.text)+'">')+'<label><input type="checkbox" name="sticker" '+(m.sticker?'checked':'')+'> 완료 확인 후 스티커 지급</label><div class="buttons"><button type="submit">저장</button>'+(m.id&&model.missions.length>1?b('이 항목 삭제','delete-mission',m.id,'quiet'):'')+'</div></form>'}
@@ -51,20 +66,42 @@ function parent(){
  return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid"><section class="panel vstack quick-review" aria-labelledby="pendingTitle"><h2 id="pendingTitle" tabindex="-1">스티커 확인 '+pending.length+'건</h2>'+(pending.join('')||'<p class="muted">확인할 활동이 없어요.</p>')+stickerEdit()+'</section>'+catalogSetup()+stickerSettings()+'<div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
 }
 function traceInit(){
- const canvas=view.querySelector('canvas'), ctx=canvas.getContext('2d');
- const reset=()=>{const box=canvas.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1);canvas.width=box.width*r;canvas.height=box.height*r;ctx.setTransform(r,0,0,r,0,0);ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#315646'};
- reset();let id=null;
- const pos=e=>{const a=canvas.getBoundingClientRect();return [e.clientX-a.left,e.clientY-a.top]};
- canvas.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;canvas.setPointerCapture(id);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()};
- canvas.onpointermove=e=>{if(id!==e.pointerId)return;ctx.lineTo(...pos(e));ctx.stroke()};
- canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(id===e.pointerId)id=null};
- const field=$('#word'),guide=view.querySelector('.guide');const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(18vw, '+Math.floor(canvas.clientWidth/Math.max(2,[...currentWord()].length)*.86)+'px, 155px)'};fit();field.oninput=()=>{if(mode()==='voice')spoken=field.value;else word=field.value;fit();reset()};
+ const canvas=view.querySelector('.trace-paper canvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d'), field=$('#word'), guide=view.querySelector('.guide');
+ const ink=traceInk, board=canvas.parentElement;
+ let id=null, stroke=null, width=0, height=0;
+ const setButtons=()=>{for(const action of ['wipe','trace-done']){const btn=view.querySelector('[data-action="'+action+'"]');if(btn)btn.disabled=!ink.length}};
+ const render=()=>{
+  ctx.clearRect(0,0,width,height);
+  for(const line of ink){if(!line.length)continue;ctx.beginPath();ctx.moveTo(line[0][0]*width,line[0][1]*height);
+   if(line.length===1)ctx.lineTo(line[0][0]*width+.1,line[0][1]*height+.1);
+   else for(const [x,y] of line.slice(1))ctx.lineTo(x*width,y*height);
+   ctx.stroke();
+  }
+ };
+ const fit=()=>{guide.textContent=currentWord();guide.style.fontSize='min(28vw, '+Math.floor(height*.66)+'px, '+Math.floor(width/Math.max(2,[...currentWord()].length)*.83)+'px, 192px)'};
+ const resize=()=>{const box=canvas.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1);width=box.width;height=box.height;canvas.width=width*r;canvas.height=height*r;ctx.setTransform(r,0,0,r,0,0);ctx.lineWidth=10;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#315646';fit();render()};
+ const pos=e=>{const a=canvas.getBoundingClientRect();return [(e.clientX-a.left)/Math.max(1,width),(e.clientY-a.top)/Math.max(1,height)]};
+ const addPoint=(e)=>{const p=pos(e), q=stroke.at(-1)||[p[0]-.001,p[1]];stroke.push(p);ctx.beginPath();ctx.moveTo(q[0]*width,q[1]*height);ctx.lineTo(p[0]*width,p[1]*height);ctx.stroke()};
+ canvas.onpointerdown=e=>{if(id!==null)return;stopStrokeDemo(board);id=e.pointerId;canvas.setPointerCapture(id);stroke=[];ink.push(stroke);addPoint(e);setButtons()};
+ canvas.onpointermove=e=>{if(id===e.pointerId&&stroke)addPoint(e)};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(id===e.pointerId){id=null;stroke=null}};
+ canvas.leafClear=()=>{ink.length=0;stroke=null;id=null;render();setButtons()};
+ function modelGuide(){
+  stopStrokeDemo(board);const plan=hangulPlan(word);
+  const model=board.querySelector('.trace-model');model.innerHTML=plan?strokeSheet(plan):'';guide.hidden=!!plan;
+  const guideButton=view.querySelector('[data-action="stroke-demo"]');guideButton.disabled=!plan;guideButton.textContent='쓰는 순서 보기';
+  $('#stroke-status').textContent=plan?'':'쓰는 순서는 한글 낱말에서 볼 수 있어요.';
+ }
+ if(field)field.oninput=()=>{word=field.value;canvas.leafClear();modelGuide();fit()};
+ modelGuide();resize();if(typeof ResizeObserver!=='undefined'){traceObserver?.disconnect();traceObserver=new ResizeObserver(resize);traceObserver.observe(canvas)}
 }
 function initSoundControl(){
  $('#soundToggle').onclick=()=>{narration=!narration;try{localStorage.setItem('leaf-narration',narration?'on':'off')}catch{};if(!narration){stopDino();stopBeat();narrationStatus(null);voiceSession('auto')}else prepareVoice();$('#soundControl').innerHTML=muteButton();initSoundControl();if(narration&&page==='detail')travelPrompt();$('#soundToggle').focus()};
  const retry=$('#soundRetry');if(retry)retry.onclick=retryNarration;
 }
 function draw(){
+ traceObserver?.disconnect();traceObserver=null;
  $('#soundControl').innerHTML=muteButton();initSoundControl();
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  const inChild=page!=='parent'&&page!=='videos';
@@ -73,13 +110,19 @@ function draw(){
  }
  $('#childNav').hidden=!inChild||page==='menu';
  view.closest?.('.shell')?.setAttribute('data-view',page);
- const shelfBack=$('#backShelf');if(shelfBack)shelfBack.hidden=page!=='group'||!(chosenGroup==='favorite'||HOME_SECTIONS[1].groups.includes(chosenGroup));
+ const shelfBack=$('#backShelf');if(shelfBack){
+  shelfBack.hidden=!(page==='group'&&(chosenGroup==='favorite'||HOME_SECTIONS[1].groups.includes(chosenGroup)));
+  shelfBack.textContent='놀이 종류';
+ }
  view.closest?.('.shell')?.setAttribute('data-activity',page==='detail'?(getCurrent()?.id||''):'');
  if(page==='detail')lastChildActivity=getCurrent()?.id||lastChildActivity;
  const editsOpen=page==='parent'&&$('#sticker-edits')?.open;
  view.innerHTML=({menu:catalogHome,shelf:shelfView,group:listView,detail:detailView,album:albumView,parent,videos:videoView})[page]();
- $('#backGroup').hidden=page!=='detail';
- if(page==='detail'){if(['trace','voice'].includes(mode()))traceInit();basketInit();if(mode()==='curriculum')curriculumInit()}
+ $('#backGroup').hidden=page!=='detail';$('#backGroup').textContent=fromPlayStarter?'처음 화면':'활동 목록';
+ if(page==='detail'){if(['trace','voice'].includes(mode())){
+  traceInit();
+  if(tracePage==='speak'&&$('#word'))$('#word').oninput=()=>{spoken=$('#word').value;$('#voice-accept').disabled=!spoken.trim()};
+ }basketInit();if(mode()==='curriculum')curriculumInit()}
  if(page==='parent'){catalogInit();if(editsOpen)$('#sticker-edits').open=true;}
  if(page==='parent')$('#backup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error();const data=validate(JSON.parse(await file.text()));if(confirm('지금 기록을 백업 파일의 내용으로 바꿀까요?')){model=data;step={};save('백업을 복원했어요.')}}catch{announce('이 파일은 하루 한 잎 백업으로 읽을 수 없어요.')}};
 }
@@ -91,6 +134,7 @@ function validate(s){
  if(!s||s.v!==1||!int(s.goal,1,40)||!int(s.spent,0,100000)||!txt(s.reward,70)||!list(s.missions,m=>txt(m.title,50)&&txt(m.text,120)&&typeof m.sticker==='boolean')||!list(s.cards,c=>txt(c.title,50)&&Array.isArray(c.steps)&&c.steps.length>0&&c.steps.length<=12&&c.steps.every(x=>txt(x,900)))||!s.days||Array.isArray(s.days)||typeof s.days!=='object')throw Error('bad backup');
  for(const [d,row] of Object.entries(s.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!row||Array.isArray(row)||typeof row!=='object')throw Error('bad history');for(const [id,st] of Object.entries(row))if(!code(id)||!['done','pending','sticker'].includes(st))throw Error('bad record')}
  const clean={};
+ s.otherPlay=s.otherPlay===true;
  if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker;if(v.pin===true&&v.show!==false&&Object.values(clean).filter(p=>p.pin===true).length<3)clean[id].pin=true}
  s.catalog=clean;return s;
 }
@@ -103,7 +147,7 @@ function focusViewHeading(){
  const h=view.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 function go(p){narrationStatus(null);sceneNavigationStop();nurseryCancel();stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0);focusViewHeading()}
-$('#backGroup').onclick=()=>go('group');
+$('#backGroup').onclick=()=>returnToPicker();
 if($('#backShelf'))$('#backShelf').onclick=()=>{chosenShelf='learn';go('shelf')};
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
 function switchMode(p){
@@ -117,7 +161,7 @@ view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
  if(a==='home-section'&&page==='menu'){
-  const section=HOME_SECTIONS.find(s=>s.id===id);if(!section)return;
+  const section=HOME_SECTIONS.find(s=>s.id===id);if(!section||section.id==='learn'&&!showOtherPlay())return;
   chosenShelf=section.id;shelfPage=activityPage=0;
   if(section.groups.length===1){chosenGroup=section.groups[0];go('group')}else go('shelf');
   return;
@@ -129,9 +173,17 @@ view.addEventListener('click',e=>{
   return;
  }
  if(onJourney(a,id))return;
- if(a==='speak'&&mode()==='voice'){stopDino();say();return}
- if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
- if(a==='wipe'){traceInit();return}
+ if(a==='trace-speak'&&mode()==='trace'&&tracePage==='pick'){tracePage='speak';spoken='';draw();focusViewHeading();say();return}
+ if(a==='speak'&&tracePage==='speak'&&['trace','voice'].includes(mode())){stopDino();say();return}
+ if(a==='choose'&&mode()==='trace'&&tracePage==='pick'&&TRACE_WORDS.some(([w])=>w===id)){
+  traceStart(id,true);return
+ }
+ if(a==='trace-pick'&&['trace','voice'].includes(mode())){if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}traceBack();return}
+ if(a==='stroke-demo'&&tracePage==='write'&&['trace','voice'].includes(mode())){showStrokeDemo(view.querySelector('.trace-paper'),btn);return}
+ if(a==='trace-done'&&['trace','voice'].includes(mode())&&tracePage==='write'&&traceInk.length&&word.trim()){
+  tracePage='done';completeActivity(getCurrent());focusViewHeading();readLine(soundText[2]);return
+ }
+ if(a==='wipe'&&['trace','voice'].includes(mode())){view.querySelector('.trace-paper canvas')?.leafClear?.();return}
  if(page!=='parent')return;
  if(a==='revoke-sticker'){
   const [d,k]=id.split(':'), row=model.days[d];
@@ -160,6 +212,7 @@ view.addEventListener('click',e=>{
  if(a==='import')$('#backup').click();
 });
 view.addEventListener('submit',e=>{
+ if(e.target.dataset.form==='trace-spoken'&&tracePage==='speak'&&['trace','voice'].includes(mode())){e.preventDefault();traceStart($('#word').value);return}
  e.preventDefault();if(page!=='parent')return;
  const form=e.target, f=new FormData(form),kind=form.dataset.form,id=form.dataset.id||uid(),s=k=>String(f.get(k)??'').trim();
  if(kind==='reward'){const g=+s('goal');if(g<1||g>40||!Number.isInteger(g)||!s('reward'))return;model.goal=g;model.reward=s('reward');save('보상 설정을 저장했어요.');return}

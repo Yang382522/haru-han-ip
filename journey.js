@@ -9,6 +9,8 @@ function prefs(){
 }
 function pref(id){const p=prefs();return Object.hasOwn(p,id)&&p[id]&&typeof p[id]==='object'?p[id]:{}}
 const isOn=a=>pref(a.id).show!==false;
+const showOtherPlay=()=>model.otherPlay===true;
+const childCanPlay=a=>!!a&&isOn(a)&&(a.group==='habits'||a.group==='safety'||a.id==='trace'||a.id==='count'||showOtherPlay());
 const isReward=a=>a.group==='habits'&&(pref(a.id).sticker??!!a.reward)===true;
 function statusOf(a){return model.days[day()]?.[a.id]}
 function byId(id){return items().find(x=>x.id===id)}
@@ -24,20 +26,16 @@ const HOME_PIN_MAX=3;
 const homePinned=(all=items())=>all.filter(a=>isOn(a)&&pref(a.id).pin===true).slice(0,HOME_PIN_MAX);
 let chosenShelf='learn';
 const homeCover=a=>COVER[a.id]?picture(COVER[a.id]):art('leaf');
-function homeRecommendation(active){
- const pinned=homePinned(active);
- return {pinned,a:pinned.find(a=>!statusOf(a))||pinned[0]||
- ['wash','brush','give','nature-float'].map(id=>active.find(a=>a.id===id)).find(a=>a&&!statusOf(a))||active[0]};
-}
-const homePlayMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 5.8v12.4a1 1 0 0 0 1.55.83l9.3-6.2a1 1 0 0 0 0-1.66l-9.3-6.2A1 1 0 0 0 9 5.8Z"/></svg>';
 function catalogHome(){
- const active=items().filter(isOn),{pinned,a}=homeRecommendation(active);
- const hero=a?'<button type="button" class="first-play" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작"><span class="first-play-copy"><span class="first-play-title">'+esc(bookTitle(a))+'</span><span class="first-play-start">'+homePlayMark+'<span>시작</span></span></span><span class="first-play-art" aria-hidden="true">'+homeCover(a)+'</span></button>':'<p class="home-empty">보호자 화면에서 활동을 켜면 여기에 보여요.</p>';
- const shortcuts=HOME_SECTIONS.map(s=>'<button type="button" class="first-door home-'+s.id+'" data-action="home-section" data-id="'+s.id+'"><span class="first-door-art" aria-hidden="true">'+picture(s.hero)+'</span><span>'+esc(s.label)+'</span></button>').join('');
- return '<section class="first-home" aria-labelledby="home-heading"><h1 id="home-heading">'+'오늘 뭐 해볼까요?'+'</h1>'+hero+'<div class="first-doors" aria-label="활동과 스티커북">'+shortcuts+'<button type="button" class="first-door first-album" data-action="album" aria-label="내 스티커북"><span class="first-door-art" aria-hidden="true">'+stamp()+'</span><span>스티커북</span></button></div></section>';
+ const active=items().filter(childCanPlay);
+ const main=PLAY_STARTERS.map(([id,title])=>[active.find(a=>a.id===id),title]).filter(([a])=>a).map(([a,title])=>pickCard(title,'activity',a.id,homeCover(a),gi(a.group)?.tone||'sage')).join('');
+ const shortcuts=HOME_SECTIONS.filter(s=>s.id!=='learn'||showOtherPlay()).map(s=>'<button type="button" class="first-door home-'+s.id+'" data-action="home-section" data-id="'+s.id+'"><span class="first-door-art" aria-hidden="true">'+picture(s.hero)+'</span><span>'+esc(s.id==='learn'?'다른 놀이':s.label)+'</span></button>').join('');
+ return '<section class="first-home first-home-two" aria-labelledby="home-heading"><h1 id="home-heading">오늘 뭐 해볼까요?</h1>'+(main?'<div class="pick-grid home-first-picks" aria-label="바로 하는 놀이">'+main+'</div>':'')+'<div class="first-doors" aria-label="생활, 안전과 스티커북">'+shortcuts+'<button type="button" class="first-door first-album" data-action="album" aria-label="내 스티커북"><span class="first-door-art" aria-hidden="true">'+stamp()+'</span><span>스티커북</span></button></div></section>';
 }
 const PICKS_PER_PAGE=4;
-let shelfPage=0, activityPage=0;
+let shelfPage=0, activityPage=0, fromPlayStarter=false;
+const PLAY_STARTERS=[['trace','따라 쓰기'],['count','수놀이']];
+function returnToPicker(){go(fromPlayStarter?'menu':'group')}
 function pickPage(cards,index){
  const pages=Math.max(1,Math.ceil(cards.length/PICKS_PER_PAGE)), at=Math.min(pages-1,Math.max(0,index));
  const pager=pages===1?'':'<nav class="pick-pager" aria-label="목록 페이지">'+b('‹ 이전','pick-page',at-1,'quiet',at===0)+'<span aria-live="polite" aria-label="'+(at+1)+' / '+pages+' 페이지">'+(at+1)+' / '+pages+'</span>'+b('다음 ›','pick-page',at+1,'quiet',at===pages-1)+'</nav>';
@@ -48,15 +46,16 @@ function pickCard(title, action, id, cover, tone='', badge=''){
 }
 function shelfView(){
  const shelf=HOME_SECTIONS.find(s=>s.id===chosenShelf)||HOME_SECTIONS[1];
- const active=items().filter(isOn), pinned=homePinned(active);
+ if(!showOtherPlay())return catalogHome();
+ const active=items().filter(childCanPlay), pinned=homePinned(active);
  const groups=shelf.groups.map(gi).filter(g=>g&&active.some(a=>a.group===g.id));
  const cards=groups.map(g=>pickCard(g.name,'group',g.id,picture(COVER[g.id]),g.tone));
  if(pinned.length)cards.push(pickCard('우리 집 바로가기','group','favorite',homeCover(pinned[0]),'green'));
- return '<section class="pick-screen" aria-labelledby="shelf-title"><h1 id="shelf-title">'+esc(shelf.label)+'</h1>'+pickPage(cards,shelfPage)+'</section>';
+ return '<section class="pick-screen" aria-labelledby="shelf-title"><h1 id="shelf-title">'+esc(shelf.id==='learn'?'모든 놀이':shelf.label)+'</h1>'+pickPage(cards,shelfPage)+'</section>';
 }
 function listView(){
  const g=gi(chosenGroup), pinned=chosenGroup==='favorite';if(!g&&!pinned)return catalogHome();
- const available=pinned?homePinned():items().filter(a=>a.group===g.id&&isOn(a));
+ const available=pinned?homePinned(items().filter(childCanPlay)):items().filter(a=>a.group===g.id&&childCanPlay(a));
  const cards=available.map(a=>{
   const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':'';
   return pickCard(bookTitle(a),'activity',a.id,homeCover(a),gi(a.group)?.tone||'green',badge);
@@ -85,11 +84,12 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
+ if(['trace','voice'].includes(a?.kind)&&tracePage==='write'){readLine(word);return}
  if(a?.group==='english'&&englishIsStudy(a,nurseryCurrent(a))){readLine(EN_CUE.kind);return}
  if(a)readLine(a.kind==='curriculum'?(bookCue(a,nurseryCurrent(a),nurseryAt)||soundText[7]):isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
 function detailView(){
- const a=getCurrent();if(!a||!isOn(a))return listView();
+ const a=getCurrent();if(!childCanPlay(a))return catalogHome();
  if(a.kind==='curriculum')return curriculumView(a);
  if(isStudio(a))return studioDetail(a);
  if(a.kind==='trace'||a.kind==='voice')return trace(a.kind);
@@ -243,13 +243,14 @@ function parentPreview(a){
  return '<p class="admin-preview-label"><strong>아이 화면 미리보기</strong><span>'+(replayCount(a)?'랜덤 출제의 예시예요. ':'')+'기록과 스티커는 바뀌지 않아요.</span></p><div class="admin-scenes">'+previewScene(a).map(({html,caption})=>'<figure><div class="admin-scene-frame">'+(html||'<p class="muted">장면 그림이 없는 카드예요.</p>')+'</div><figcaption>'+esc(caption)+'</figcaption></figure>').join('')+'</div>';
 }
 function catalogRows(){
- const g=gi(parentGroup)||GROUPS[0], totals=items().filter(a=>a.group===g.id), n=totals.filter(isOn).length;
+ const g=gi(parentGroup)||GROUPS[0], totals=items().filter(a=>a.group===g.id), n=totals.filter(childCanPlay).length;
  const query=libraryFilter.trim().toLocaleLowerCase('ko'), matches=totals.filter(a=>[a.title,bookTitle(a),a.intro,curriculumAreas[a.group],a.topic||curriculumTopics[a.group]].some(x=>String(x??'').toLocaleLowerCase('ko').includes(query)));
- return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(bookTitle(a))+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label><label class="parent-pin" title="아이 첫 화면에 바로가기 추가"><input type="checkbox" data-pref="pin" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 홈에 고정" '+(isOn(a)&&pref(a.id).pin?'checked':'')+' '+(isOn(a)?'':'disabled')+'> 홈에 고정</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
+ return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(bookTitle(a))+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label><label class="parent-pin" title="아이 첫 화면에 바로가기 추가"><input type="checkbox" data-pref="pin" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로가기에 고정" '+(isOn(a)&&pref(a.id).pin?'checked':'')+' '+(isOn(a)?'':'disabled')+'> 바로가기에 고정</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
 }
 function catalogSetup(){
  const g=gi(parentGroup)||GROUPS[0], all=items();
- return '<section class="panel admin-catalog"><div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 눌러 미리 보세요. 고정한 활동 중 하나는 홈에, 나머지는 놀이 → 우리 집 바로가기에 보여요.</p><p id="pinCount" class="muted small">홈 바로가기 '+homePinned(all).length+' / '+HOME_PIN_MAX+'개</p></div>'+chip(all.filter(isOn).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
+ const access='<div class="parent-play-access"><div><strong>아이 놀이 범위</strong><p class="muted small">'+(showOtherPlay()?'다른 놀이도 열려 있어요.':'따라 쓰기와 수놀이만 보여요. 다른 놀이는 보관 중이에요.')+'</p></div>'+b(showOtherPlay()?'다른 놀이 숨기기':'다른 놀이 다시 열기','toggle-other-play','','quiet')+'</div>';
+ return '<section class="panel admin-catalog">'+access+'<div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 눌러 미리 보세요. 고정한 활동은 다른 놀이 → 우리 집 바로가기에 보여요.</p><p id="pinCount" class="muted small">홈 바로가기 '+homePinned(all).length+' / '+HOME_PIN_MAX+'개</p></div>'+chip(all.filter(childCanPlay).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
 }
 function catalogInit(){
  const group=$('#parentGroup'), filter=$('#catalogSearch'), list=$('#catalogList');
@@ -269,35 +270,39 @@ function catalogInit(){
  list.onchange=e=>{
   const x=e.target;if(!x.dataset.pref)return;const a=byId(x.dataset.id);if(!a)return;
   const key=x.dataset.pref;if(!['show','pin'].includes(key)&&!(key==='sticker'&&a.group==='habits'))return;
-  if(key==='pin'&&x.checked&&(!isOn(a)||homePinned().length>=HOME_PIN_MAX&&!pref(a.id).pin)){x.checked=false;announce('홈에는 활동을 3개까지 고정할 수 있어요. 하나를 빼고 다시 골라 주세요.');return}
+  if(key==='pin'&&x.checked&&(!isOn(a)||homePinned().length>=HOME_PIN_MAX&&!pref(a.id).pin)){x.checked=false;announce('바로가기는 활동을 3개까지 고정할 수 있어요. 하나를 빼고 다시 골라 주세요.');return}
   prefs()[a.id]={...pref(a.id),[key]:x.checked,...(key==='show'&&!x.checked?{pin:false}:{})};
   if(key==='show'){const p=x.closest('.settings-row')?.querySelector('[data-pref="pin"]');if(p){p.disabled=!x.checked;p.checked=!!pref(a.id).pin&&x.checked}}
   const pinCount=$('#pinCount');if(pinCount)pinCount.textContent='홈 바로가기 '+homePinned().length+' / '+HOME_PIN_MAX+'개';
   try{localStorage.setItem('haru-leaf-book-v1',JSON.stringify(model));announce('아이 화면에 반영했습니다.')}catch{announce('저장에 실패했습니다.')}
   const all=items(), g=gi(parentGroup)||GROUPS[0], totals=all.filter(a=>a.group===g.id);
   const n=list.querySelector('.admin-catalog-count');
-  if(n)n.textContent=g.name+' · '+totals.filter(isOn).length+' / '+totals.length+'개 표시'+(libraryFilter.trim()?' · 검색 '+list.querySelectorAll('.admin-activity').length+'개':'');
-  const total=$('.admin-catalog .topline .pill');if(total)total.textContent=all.filter(isOn).length+' / '+all.length+'개';
+  if(n)n.textContent=g.name+' · '+totals.filter(childCanPlay).length+' / '+totals.length+'개 표시'+(libraryFilter.trim()?' · 검색 '+list.querySelectorAll('.admin-activity').length+'개':'');
+  const total=$('.admin-catalog .topline .pill');if(total)total.textContent=all.filter(childCanPlay).length+' / '+all.length+'개';
  };
 }
 function onJourney(action,id){
  if(curriculumAction(getCurrent(),action,id))return true;
  if(onStudio(action,id,getCurrent()))return true;
- if(action==='narrate'){readLine(voiceLine(getCurrent(),cursor),true);return true}
+ if(action==='narrate'){readLine(['trace','voice'].includes(mode())&&tracePage==='write'?word:voiceLine(getCurrent(),cursor),true);return true}
  if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
+ if(action==='toggle-other-play'&&page==='parent'){
+  model.otherPlay=!showOtherPlay();childPage='menu';shelfPage=activityPage=0;
+  save(model.otherPlay?'다른 놀이를 열었어요.':'따라 쓰기와 수놀이만 남겼어요.');return true
+ }
  if(action==='pick-page'&&(page==='group'||page==='shelf')){
   const index=Number(id);if(!Number.isInteger(index)||index<0)return true;
   if(page==='group')activityPage=index;else shelfPage=index;
   draw();window.scrollTo(0,0);focusViewHeading();return true
  }
  if(action==='group'||action==='back-group'){
-  if(action==='back-group')go('group');
+  if(action==='back-group')returnToPicker();
   else if(gi(id)||id==='favorite'){chosenGroup=id;activityPage=0;go('group')}
   return true
  }
  if(action==='album'){go('album');return true}
  if(action==='activity'){
-  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;if(page!=='group'){chosenGroup=a.group;activityPage=Math.max(0,Math.floor(items().filter(q=>q.group===a.group&&isOn(q)).findIndex(q=>q.id===a.id)/PICKS_PER_PAGE))}cursor=0;beginReplay(a);resetRound();resetStudio();nurseryReset(true);go('detail');travelPrompt()}return true
+  const a=byId(id);if(childCanPlay(a)){fromPlayStarter=page==='menu';traceReset();if(a.kind==='voice')tracePage='speak';chosenId=a.id;if(page!=='group'){chosenGroup=a.group;activityPage=Math.max(0,Math.floor(items().filter(q=>q.group===a.group&&isOn(q)).findIndex(q=>q.id===a.id)/PICKS_PER_PAGE))}cursor=0;beginReplay(a);resetRound();resetStudio();nurseryReset(true);go('detail');travelPrompt()}return true
  }
  if(action==='restart'){cursor=0;const a=byId(chosenId);if(a)beginReplay(a);resetRound();draw();travelPrompt();return true}
  if(action==='previous-step'){cursor=Math.max(0,cursor-1);draw();travelPrompt();return true}
@@ -333,11 +338,11 @@ function onJourney(action,id){
   completeActivity(a);return true
  }
  if(page==='parent'&&(action==='preset'||action==='all-on')){
-  if(!confirm(action==='preset'?'입학 준비 추천 12개와 홈에 고정한 활동만 보이게 바꿀까요? 기록은 유지됩니다.':'모든 활동을 다시 표시할까요?'))return true;
+  if(!confirm(action==='preset'?'입학 준비 추천 12개와 바로가기에 고정한 활동만 보이게 바꿀까요? 기록은 유지됩니다.':'모든 활동을 다시 표시할까요?'))return true;
   const starterSet=new Set(['tidy','brush','wash','count','story','leaf-listen-find','emotion','help','cross','mirror','art-sky-ink','nature-float']);
   for(const a of items())prefs()[a.id]={...pref(a.id),show:action==='all-on'||starterSet.has(a.id)||pref(a.id).pin===true};
   save('아이 화면에 반영했습니다.');return true;
  }
  return false
 }
-function parentSources(){return '<details class="panel"><summary>이 앱의 활동 기준</summary><p class="muted">만 3~5세 공통 교육과정인 2019 개정 누리과정의 5개 영역을 참고해 새로 만든 놀이입니다. 앱 메뉴는 관심사별로 나눴으며, 누리과정에 연계한 활동에는 해당 영역을, 영어에는 별도 가정 놀이 표시를 붙였습니다. 놀이를 고르는 참고로 써 주세요. 진단이나 평가 도구는 아닙니다.</p><ul><li><a href="https://www.moe.go.kr/boardCnts/view.do?boardID=294&amp;boardSeq=78061&amp;lev=0&amp;m=020402&amp;s=moe" target="_blank" rel="noopener">교육부 · 2019 개정 누리과정</a> · <a href="https://i-nuri.go.kr/board/boardFile/download/26/374/26129.do" target="_blank" rel="noopener">누리과정 5개 영역 해설서</a></li><li><a href="https://www.cdc.gov/act-early/milestones/3-years.html" target="_blank" rel="noopener">CDC · 만 3세 놀이와 일상</a> · <a href="https://www.cdc.gov/act-early/milestones/4-years.html" target="_blank" rel="noopener">만 4세 놀이와 일상</a></li><li><a href="https://www.cdc.gov/drowning/prevention/index.html" target="_blank" rel="noopener">CDC · 수영장 안전과 보호자 감독</a></li><li><a href="https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=61" target="_blank" rel="noopener">Head Start · 유아 수 세기와 수량 비교</a></li><li><a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener">CDC · 손 씻기</a> · <a href="https://www.mouthhealthy.org/life-stages/babies-and-kids/healthy-habits-babies-and-kids" target="_blank" rel="noopener">미국치과협회 · 유아 양치</a></li></ul></details>'}
+function parentSources(){return '<details class="panel"><summary>이 앱의 활동 기준</summary><p class="muted">만 3~5세 공통 교육과정인 2019 개정 누리과정의 5개 영역을 참고해 새로 만든 놀이입니다. 앱 메뉴는 관심사별로 나눴으며, 누리과정에 연계한 활동에는 해당 영역을, 영어에는 별도 가정 놀이 표시를 붙였습니다. 놀이를 고르는 참고로 써 주세요. 진단이나 평가 도구는 아닙니다.</p><ul><li><a href="https://www.unsw.edu.au/content/dam/pdfs/unsw-canberra/research/2022-10-korean-research-initiatives/2022-10-B1Unit02.pdf#page=3" target="_blank" rel="noopener">한글 획순 참고: UNSW 한국어 자료</a></li><li><a href="https://www.moe.go.kr/boardCnts/view.do?boardID=294&amp;boardSeq=78061&amp;lev=0&amp;m=020402&amp;s=moe" target="_blank" rel="noopener">교육부 · 2019 개정 누리과정</a> · <a href="https://i-nuri.go.kr/board/boardFile/download/26/374/26129.do" target="_blank" rel="noopener">누리과정 5개 영역 해설서</a></li><li><a href="https://www.cdc.gov/act-early/milestones/3-years.html" target="_blank" rel="noopener">CDC · 만 3세 놀이와 일상</a> · <a href="https://www.cdc.gov/act-early/milestones/4-years.html" target="_blank" rel="noopener">만 4세 놀이와 일상</a></li><li><a href="https://www.cdc.gov/drowning/prevention/index.html" target="_blank" rel="noopener">CDC · 수영장 안전과 보호자 감독</a></li><li><a href="https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=61" target="_blank" rel="noopener">Head Start · 유아 수 세기와 수량 비교</a></li><li><a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener">CDC · 손 씻기</a> · <a href="https://www.mouthhealthy.org/life-stages/babies-and-kids/healthy-habits-babies-and-kids" target="_blank" rel="noopener">미국치과협회 · 유아 양치</a></li></ul></details>'}
