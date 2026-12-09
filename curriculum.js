@@ -18,12 +18,13 @@ for(const a of curriculumRecent) COVER[a.id]=a.id;
 const lightRound=curriculumRecent.find(a=>a.id==='nature-shadow').rounds[0];
 Object.assign(lightRound,{free:true,cards:BOOK_BASE['nature-shadow'],effects:[BOOK_COPY.lightOn,BOOK_COPY.lightOff]});
 delete lightRound.answer;
+let nurseryFamilyOpen=false;
 let nurseryAt=0,nurseryResult='',nurserySolved=false,nurseryTrade=[],nurseryPick=-1,nurseryFlash=-1,nurseryDemo=false,nurseryEpoch=0,nurseryClocks=[],nurseryInk='#bb725e',nurseryStrokes=[],nurseryVisited=new Set(), nurseryHeard=false, nurseryWrong=-1, nurseryGallery=[];
 function nurseryCancel(){
  nurseryEpoch++;nurseryClocks.forEach(clearTimeout);nurseryClocks=[];nurseryDemo=false;nurseryFlash=-1;
 }
 function nurseryReset(full=false){
- nurseryCancel();if(full){nurseryAt=0;nurseryGallery=[];}nurseryResult='';nurserySolved=false;nurseryTrade=[];nurseryPick=-1;nurseryInk='#bb725e';nurseryStrokes=[];nurseryVisited=new Set();nurseryHeard=false;nurseryWrong=-1;if(typeof resetEnglishRound==='function')resetEnglishRound(nurseryAt);
+ nurseryCancel();if(full){nurseryAt=0;nurseryGallery=[];nurseryFamilyOpen=false;}nurseryResult='';nurserySolved=false;nurseryTrade=[];nurseryPick=-1;nurseryInk='#bb725e';nurseryStrokes=[];nurseryVisited=new Set();nurseryHeard=false;nurseryWrong=-1;if(typeof resetEnglishRound==='function')resetEnglishRound(nurseryAt);
 }
 function nurseryCurrent(a){return a?.kind==='curriculum'?a.rounds[nurseryAt]:null}
 function nurseryPrompt(a){const r=nurseryCurrent(a);return nurseryResult||r?.say||soundText[7]}
@@ -42,7 +43,7 @@ function experimentScene(a,i){
 }
 function curriculumPreview(a){
  if(a.kind!=='curriculum')return null;
- return (a.group==='english'?a.rounds:replayExample(a)).map((r,i)=>({caption:a.group==='english'&&!r.free?r.say+' · '+r.meaning:bookCaption(a,r,i),html:isExperiment(a,r)?experimentScene(a,0):r.canvas?bookCover(a.id,a.title):nurseryFigures(isLiteralSocial(a)?r.cards:r.show?.length?r.show:r.cards)}));
+ return (a.group==='english'?a.rounds:replayExample(a)).map((r,i)=>({caption:a.group==='english'&&!r.free?r.say+' · '+r.meaning:bookCaption(a,r,i),html:(isExperiment(a,r)?experimentScene(a,0):r.canvas?bookCover(a.id,a.title):nurseryFigures(isLiteralSocial(a)?r.cards:r.show?.length?r.show:r.cards))+bookGuideMarkup(a,r,i,true)}));
 }
 function nurseryPaint(a,r){
  const src=r.show?.[0]?.[1];
@@ -72,7 +73,7 @@ function curriculumView(a){
  }).join('');
  const canNext=!!(nurserySolved||r.free&&(experiment?nurseryVisited.size===r.cards.length:nurseryPick>=0)||r.canvas&&nurseryStrokes.length);
  const note=nurseryResult||(experiment?(nurseryVisited.size<r.cards.length?BOOK_COPY.both:BOOK_COPY.done):memory&&nurseryHeard?BOOK_COPY.turn:'');
- return '<section class="book-play book-tone-'+a.group+(isLiteralSocial(a)?' leaf-social':'')+(r.canvas?' book-paint-play':'')+'"><header class="book-play-head"><div class="book-page-icon">'+pic+'</div><h1>'+esc(name)+'</h1>'+bookProgress(nurseryAt,a.rounds.length)+bookListen(a.group==='english'?'영어 다시 듣기':undefined)+'</header><div class="book-page"><h2 class="book-cue">'+esc(bookCaption(a,r,nurseryAt))+'</h2>'+((['leaf-story-order','leaf-listen-find'].includes(a.id)||a.group==='english'&&!r.free)&&r.key?'<details class="book-transcript"><summary>들은 말 보기</summary><p'+(a.group==='english'?' lang="en"':'')+'>'+esc(r.say)+'</p></details>':'')+((hasScene||a.id==='nature-shadow')?stage+reaction:'')+(sound?'<div class="book-demo-wrap">'+playsound+'</div>':'')+order+'<div class="book-choices '+(r.canvas?'book-palette':'')+'">'+choices+'</div><div class="book-foot"><p class="book-note" role="status">'+(a.group==='english'&&nurseryResult&&(/[A-Za-z]/).test(nurseryResult)?'<span lang="en" class="english-echo">'+esc(note)+'</span>'+(nurserySolved&&r.meaning?'<small class="english-meaning">'+esc(r.meaning)+'</small>':''):esc(note))+'</p><div class="book-actions">'+(a.group==='english'&&!r.free&&!nurserySolved?b('그림 소리 듣기','nur-en-study','','quiet'):'')+(r.goal&&nurseryTrade.length&&!nurserySolved?b('다시 놓기','nur-undo','','quiet'):'')+(r.canvas?b('한 획 지우기','nur-clear','','quiet',!nurseryStrokes.length):'')+bookNext(nurseryAt+1===a.rounds.length?BOOK_COPY.finish:BOOK_COPY.next,canNext)+'</div></div></div></section>';
+ return '<section class="book-play book-tone-'+a.group+(isLiteralSocial(a)?' leaf-social':'')+(r.canvas?' book-paint-play':'')+'"><header class="book-play-head"><div class="book-page-icon">'+pic+'</div><h1>'+esc(name)+'</h1>'+bookProgress(nurseryAt,a.rounds.length)+bookListen(a.group==='english'?'영어 다시 듣기':undefined)+'</header><div class="book-page"><h2 class="book-cue">'+esc(bookCaption(a,r,nurseryAt))+'</h2>'+((['leaf-story-order','leaf-listen-find'].includes(a.id)||a.group==='english'&&!r.free)&&r.key?'<details class="book-transcript"><summary>들은 말 보기</summary><p'+(a.group==='english'?' lang="en"':'')+'>'+esc(r.say)+'</p></details>':'')+((hasScene||a.id==='nature-shadow')?stage+reaction:'')+(sound?'<div class="book-demo-wrap">'+playsound+'</div>':'')+order+'<div class="book-choices '+(r.canvas?'book-palette':'')+'">'+choices+'</div><div class="book-foot"><p class="book-note" role="status">'+(a.group==='english'&&nurseryResult&&(/[A-Za-z]/).test(nurseryResult)?'<span lang="en" class="english-echo">'+esc(note)+'</span>'+(nurserySolved&&r.meaning?'<small class="english-meaning">'+esc(r.meaning)+'</small>':''):esc(note))+'</p><div class="book-actions">'+(a.group==='english'&&!r.free&&!nurserySolved?b('그림 소리 듣기','nur-en-study','','quiet'):'')+(r.goal&&nurseryTrade.length&&!nurserySolved?b('다시 놓기','nur-undo','','quiet'):'')+(r.canvas?b('한 획 지우기','nur-clear','','quiet',!nurseryStrokes.length):'')+bookNext(nurseryAt+1===a.rounds.length?BOOK_COPY.finish:BOOK_COPY.next,canNext)+'</div></div>'+bookGuideMarkup(a,r,nurseryAt)+'</div></section>';
 }
 function nurseryTone(freq){
  if(!narration)return;
@@ -105,6 +106,7 @@ function curriculumAction(a,action,id){
  if(!action.startsWith('nur-'))return false;
  if(action==='nur-restart'){beginReplay(byId(a.id));nurseryReset(true);draw();travelPrompt();return true}
  if(!r)return true;
+ if(action==='nur-family-guide'){nurseryFamilyOpen=!nurseryFamilyOpen;draw();nurseryFocus('.book-family-toggle');return true}
  if(action==='nur-demo'){nurseryDemoPlay(r);return true}
  if(action==='nur-undo'){nurseryTrade=[];nurseryPick=-1;nurseryResult='';draw();return true}
  if(action==='nur-clear'){nurseryStrokes.pop();nurseryResult='';draw();return true}

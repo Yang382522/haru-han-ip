@@ -91,3 +91,50 @@ const bookTick='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strok
 function bookListen(label='한 번 더 듣기'){return '<div class="book-voice"><button class="book-listen" type="button" data-action="narrate" aria-label="'+esc(label)+'">'+bookSpeakerSvg+'</button><span id="guide-status" class="sr-book" role="status"></span></div>'}
 function bookNext(label,available){return '<button class="book-next primary" data-action="nur-next" type="button" '+(available?'':'disabled')+'>'+esc(label)+bookArrow+'</button>'}
 function bookRings(){return '<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="currentColor"/></svg>'}
+
+const BOOK_READ_TOGETHER={
+ 'leaf-my-boundary':[
+  ['세 그림 속 아이들은 어떻게 인사하나요?', '안녕! 만나서 반가워!'],
+  ['손을 마주치고 싶지 않대요. 어떻게 인사할까요?', '그래, 여기서 인사할게. 안녕!']
+ ],
+ 'leaf-friend-ask':[
+  ['블록 놀이에 끼고 싶을 때 뭐라고 할까요?', '나도 같이 만들어도 돼?'],
+  ['친구가 혼자 놀고 싶대요. 우리는 뭘 할까요?', '알겠어. 난 여기서 그림을 그릴게.']
+ ],
+ 'leaf-happy-help':[
+  ['블록 탑이 무너진 친구의 표정을 같이 보세요.', '괜찮아? 내가 네 옆에 있어도 돼?'],
+  ['친구에게 혼자 있을 시간을 줘도 괜찮아요.', '알겠어. 같이 있고 싶으면 말해 줘.']
+ ],
+ 'english-hello':[
+  ['친구를 만나는 그림과 헤어지는 그림을 찾아봐요.', '만날 때는 Hello! 헤어질 때는 Bye-bye!'],
+  ['창밖을 보면 아침인지 밤인지 알 수 있어요.', '아침엔 Good morning! 자기 전엔 Good night!']
+ ],
+ 'english-kind-words':[
+  ['물을 달라고 할 때와 받았을 때를 비교해 봐요.', '부탁할 땐 Water, please. 물을 받으면 Thank you!'],
+  ['병뚜껑이 안 열릴 때, 블록을 넘어뜨렸을 때예요.', 'Help me, please. / I’m sorry.']
+ ],
+ 'leaf-body-beat':[
+  ['손뼉과 무릎 중 먼저 빛난 그림을 같이 봐요.', '몸으로 한 번, 그림으로 한 번 해 볼까요?'],
+  ['첫 소리부터 따라 해 보고, 어렵다면 다시 들어요.']
+ ],
+ 'leaf-seated-reach':[
+  ['그림 속 손끝이 어느 방향으로 가나요?', '제 손도 같이 둥글게 움직여 볼게요.'],
+  ['위로 모으면 작은 지붕, 옆으로 벌리면 긴 길이에요.', '닿는 만큼만 편하게 뻗어 볼까요?']
+ ]
+};
+function bookGuideCopy(a,r,n){
+ const specific=BOOK_READ_TOGETHER[a.id]?.[n];
+ if(specific)return specific;
+ const cue=String(r.say||'');
+ if(!cue)return [];
+ if(cue.length<=48)return [cue];
+ const first=cue.match(/^.+?[.!?](?= |$)/)?.[0];
+ return [first&&first.length<=48?first:r.goal?'먼저 나온 그림부터 차례로 같이 짚어 보세요.':r.canvas?'그림을 먼저 보고, 아이가 고른 색으로 시작해 보세요.':'그림을 하나씩 보며 아이가 눈여겨본 것을 물어보세요.'];
+}
+function bookGuideMarkup(a,r,n,preview=false){
+ const lines=bookGuideCopy(a,r,n);
+ if(!lines.length)return '';
+ const content='<div class="book-family-copy"'+(preview?'':' id="book-family-copy"')+'><p>'+esc(lines[0])+'</p>'+(lines[1]?'<p><strong>예시</strong> '+esc(lines[1])+'</p>':'')+'</div>';
+ if(preview)return '<aside class="book-family-preview"><strong>함께 읽어주세요</strong>'+content+'</aside>';
+ return '<div class="book-family-note"><button type="button" class="quiet book-family-toggle" data-action="nur-family-guide" aria-controls="book-family-copy" aria-expanded="'+nurseryFamilyOpen+'">보호자와 함께 보기 <span aria-hidden="true">'+(nurseryFamilyOpen?'−':'+')+'</span></button>'+(nurseryFamilyOpen?content:'<div id="book-family-copy" hidden></div>')+'</div>';
+}

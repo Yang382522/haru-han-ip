@@ -139,3 +139,12 @@ body{background:radial-gradient(ellipse at 80% -18%,#dce7cd 0,transparent 48rem)
 .leaf-shape-highlight.type-triangle::after{content:"";position:absolute;inset:10%;background:#f8e6b8;clip-path:polygon(50% 1%,99% 94%,1% 94%,50% 1%,50% 8%,7% 90%,93% 90%,50% 8%);opacity:.92;pointer-events:none}
 .leaf-cover{display:block;width:100%}
 .book-page-icon .leaf-scene{display:block}
+
+/* The adult's script is outside the child's picture choices. */
+.book-family-note{margin-top:14px;padding-top:10px;border-top:1px solid #ded6c4}
+.book-family-toggle.quiet{padding:8px 12px;min-height:44px;display:inline-flex;gap:14px;align-items:center;color:#435346;background:transparent;font-size:.88rem}
+.book-family-copy{margin-top:4px;padding:12px 15px;border-radius:12px;background:#f4eee1;color:#363e33;font-size:.92rem;text-align:left;line-height:1.5}
+.book-family-copy p{margin:0}
+.book-family-copy p+p{margin-top:8px}
+.book-family-copy strong{font-size:.84em;margin-right:.35em;color:#526247}
+.book-family-preview{text-align:left;margin-top:10px;width:100%;color:#435346}
