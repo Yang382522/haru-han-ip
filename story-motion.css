@@ -1,84 +1,14 @@
-/* Finite scene animations. An unchanged frame remains a readable illustration. */
-.story-motion{position:relative;width:min(100%,760px);margin:0 auto 12px;border-radius:20px;overflow:hidden;
- border:1px solid #bba98362;background:#ede2c5;box-shadow:0 5px 16px #72563719;color:#354a3e}
-.story-motion-stage{position:relative;isolation:isolate}
-.story-motion-stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;
- background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.62' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
-.story-motion-art{display:block;width:100%;height:auto;aspect-ratio:560/250;overflow:hidden}
-.story-motion-replay.quiet{position:absolute;right:9px;bottom:8px;display:flex;gap:5px;align-items:center;padding:4px 9px;border-radius:26px;min-height:44px;background:#fffae9f1;border-color:#d3c4a1;color:#365347;box-shadow:0 2px 6px #3f382828;font-size:.77rem;}
-.story-motion-replay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.story-motion .story-look,.story-motion .story-wave,.story-motion .story-clap,.story-motion .story-swing,.story-motion .story-leg-a,.story-motion .story-leg-b{transform-box:fill-box}
-.story-motion .story-look{transform-origin:50% 74%;animation:motion-look 1.8s .18s ease-in-out both}
-.story-motion .story-wave,.story-motion .story-reach,.story-motion .story-clap{transform-origin:15% 85%}
-.story-motion .story-wave{animation:motion-wave .62s .22s ease-in-out 3 both}
-.story-motion .story-clap{animation:motion-clap .72s ease-in-out 2 both}
-.story-motion .story-reach{animation:motion-reach .88s .22s ease-out both}
-.story-motion .story-leg-a,.story-motion .story-leg-b{transform-origin:50% 0;animation:motion-foot .64s .12s ease-in-out 4 alternate both}
-.story-motion .story-leg-b{animation-delay:.28s;animation-direction:alternate-reverse}
-.story-motion .story-stop{animation:motion-stop 1.2s .12s ease-out both}
-.story-motion .story-retreat{animation:motion-retreat 1.6s .12s ease-out both}
-.story-motion .story-swing{transform-origin:50% 0;animation:motion-swing .88s ease-in-out 3 alternate both}
-.story-motion .story-slide{animation:motion-slide 1.28s .25s ease-in both}
-.story-motion .story-cross{animation:motion-cross 2.28s .18s ease-in-out both}
-.story-motion .story-walk-pair{animation:motion-walk 2.35s .2s ease-in-out both}
-.story-motion .story-car-pass{animation:motion-car-pass 2.68s .14s linear both}
-.story-motion .story-car-stop{animation:motion-car-stop 1.16s .12s ease-out both}
-.story-motion .story-ripple{animation:motion-ripple .95s ease-in-out 3 alternate both}
-.story-motion .story-rise{animation:motion-rise .53s .55s ease-out both}
-.story-motion .story-pulse{animation:motion-pulse .67s .24s ease-in-out 2 both}
-.story-motion .story-steam{animation:motion-steam .93s ease-out 3 both}
-.story-motion .story-trace{stroke-dasharray:150;animation:motion-trace .83s .38s ease-out both}
-.story-motion .story-pack{animation:motion-pack 1.34s .16s ease-in-out both}
-.story-motion .story-book-place{animation:motion-book-place 1.3s .14s ease-in-out both}
-.story-motion .story-zip,.story-motion .story-zip-stuck{animation:motion-zip 1.18s .15s ease-out both}
-.story-motion .story-zip-stuck{animation-name:motion-zip-stuck}
-.story-motion .story-drop{animation:motion-drop .8s .45s ease-out both}
-.story-motion .story-brush-front{animation:motion-brush .58s ease-in-out 4 alternate}
-.story-motion .story-brush-back{animation:motion-brush-back .65s ease-in-out 3 alternate}
-.story-motion .story-dip{animation:motion-dip 1.3s .1s ease-out both}
-.story-motion .story-shoe-pair{animation:motion-shoe 1.35s .16s ease-out both}
-.story-motion .story-coat{animation:motion-coat 1.12s .17s ease-out both}
-.story-motion .story-first-ball{animation:motion-first-ball 1.32s .18s ease-out both}
-.story-motion .story-pass{animation:motion-pass 1.69s .23s ease-in-out both}
-.admin-scene-frame .story-motion{width:100%;margin:0;border-radius:10px;box-shadow:none}
-@keyframes motion-look{0%,100%{transform:scaleX(1)}30%{transform:scaleX(.84) rotate(-10deg)}62%{transform:scaleX(.89) rotate(8deg)}}
-@keyframes motion-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(17deg)}}
-@keyframes motion-clap{0%,100%{transform:translateX(0)}50%{transform:translateX(8px) scaleX(.84)}}
-@keyframes motion-reach{from{transform:rotate(16deg)}to{transform:rotate(0)}}
-@keyframes motion-foot{from{transform:rotate(-19deg)}to{transform:rotate(18deg)}}
-@keyframes motion-stop{from{transform:translateX(-34px)}70%,100%{transform:translateX(0)}}
-@keyframes motion-retreat{from{transform:translateX(46px)}to{transform:translateX(-10px)}}
-@keyframes motion-swing{from{transform:rotate(-14deg)}to{transform:rotate(15deg)}}
-@keyframes motion-slide{0%{transform:translate(-77px,-99px)}50%{transform:translate(-58px,-31px)}100%{transform:translate(18px,1px)}}
-@keyframes motion-cross{from{transform:translateY(29px)}to{transform:translateY(-63px)}}
-@keyframes motion-walk{from{transform:translateX(-97px)}to{transform:translateX(73px)}}
-@keyframes motion-car-pass{from{transform:translateX(150px)}to{transform:translateX(-750px)}}
-@keyframes motion-car-stop{0%{transform:translateX(140px)}85%,100%{transform:translateX(0)}}
-@keyframes motion-ripple{from{transform:translateX(-5px);opacity:.62}to{transform:translateX(11px);opacity:1}}
-@keyframes motion-rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes motion-pulse{0%,100%{opacity:.85}50%{opacity:.35}}
-@keyframes motion-steam{from{transform:translateY(5px);opacity:.18}to{transform:translateY(-6px);opacity:.82}}
-@keyframes motion-trace{from{stroke-dashoffset:150;opacity:0}to{stroke-dashoffset:0;opacity:.89}}
-@keyframes motion-pack{0%{transform:translate(-99px,-22px)}50%{transform:translate(0,-24px)}90%,100%{transform:translate(0,22px);opacity:0}}
-@keyframes motion-book-place{from{transform:translate(0,24px)}to{transform:translate(-101px,-5px)}}
-@keyframes motion-zip{from{transform:translateX(-17px)}to{transform:translateX(16px)}}
-@keyframes motion-zip-stuck{0%,100%{transform:translateX(0)}45%{transform:translateX(3px)}}
-@keyframes motion-drop{from{transform:translateY(-19px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes motion-brush{from{transform:translateX(-7px)}to{transform:translateX(6px)}}
-@keyframes motion-brush-back{from{transform:translate(-4px,2px) rotate(-7deg)}to{transform:translate(3px,-4px)}}
-@keyframes motion-dip{from{transform:translateY(-39px) rotate(-19deg)}to{transform:translateY(5px) rotate(-58deg)}}
-@keyframes motion-shoe{from{transform:translateX(24px)}to{transform:translateX(0)}}
-@keyframes motion-coat{from{transform:translate(45px,-6px);opacity:.55}to{transform:translate(-19px,-4px);opacity:1}}
-@keyframes motion-first-ball{from{transform:translateX(0)}to{transform:translateX(-73px)}}
-@keyframes motion-pass{0%{transform:translateX(-73px)}50%{transform:translate(0,-25px)}100%{transform:translateX(57px)}}
-@media(max-width:440px){.story-motion-replay.quiet{position:relative;margin:5px 6px 5px auto;right:auto;bottom:auto;max-width:125px}.story-motion-stage{border-bottom:1px solid #bba98355}}
-@media(prefers-reduced-motion:reduce){.story-motion .story-motion-art *{animation:none!important}.story-motion-replay{display:none!important}}
-.story-motion.story-preview .story-motion-art *{animation:none!important}
-.story-motion.story-preview .story-cross{transform:translateY(-63px)}
-.story-motion.story-preview .story-retreat{transform:translateX(-10px)}
-.story-motion.story-preview .story-car-pass{transform:translateX(-17px)}
-@media(prefers-reduced-motion:reduce){
- .story-motion .story-cross{transform:translateY(-63px)}
- .story-motion .story-retreat{transform:translateX(-10px)}
- .story-motion .story-car-pass{transform:translateX(-17px)}
-}
+/* Local picture-book plates: clip only the atlas, never the visible scene. */
+.story-image{position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;background:#f3ead8}
+.story-image-wide{aspect-ratio:3/2}
+.story-image-landscape{aspect-ratio:4/3}
+.story-image>img,.admin-scene-frame .story-image>img{position:absolute;inset:auto;top:var(--tile-top);left:var(--tile-left);display:block;width:var(--tile-width);height:var(--tile-height);max-width:none;max-height:none;aspect-ratio:auto;object-fit:fill;border:0;border-radius:0}
+.story-illustration{width:min(100%,460px);margin:0 auto 14px;overflow:hidden;border-radius:19px;border:1px solid #decdb4;background:#f3ead8;box-shadow:0 3px 12px #6b513016}
+.story-illustration:has(.story-image-wide){width:min(100%,550px)}
+.admin-scene-frame .story-illustration{width:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+.feeling-face .story-image{border-radius:12px}
+.activity-card>.story-image,.admin-cover-button>.story-image,.home-short>.story-image,.home-group>.story-image,.quick-play-tile>.story-image{border-radius:10px}
+.activity-card>.story-image{align-self:stretch}
+
+.home-short>.story-image{width:clamp(34px,8vw,66px);flex:none}
+.quick-play-tile>.story-image{width:53px;flex:none}

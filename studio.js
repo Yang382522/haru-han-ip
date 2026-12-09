@@ -67,13 +67,7 @@ function storyView(a){
  return studioTitle(a,storyFound.size+' / 3')+'<section class="panel studio-panel"><div class="story-canvas">'+picture('story','초록이가 방 안에서 그림책을 보는 모습')+clues+'</div><div class="lesson-heading"><h2>'+esc(storyActive<0?'그림을 눌러 이야기를 들어봐요':storyClues[storyActive].label)+'</h2>'+listen()+'</div><p class="scene-caption" aria-live="polite">'+esc(storyActive<0?'반짝이는 곳을 눌러 보세요.':storyClues[storyActive].line)+'</p>'+(storyFound.size===3?b('그림 탐험 마치기','studio-finish','','primary'):'')+'</section>';
 }
 function faceArt(tone){
- const art={
-  happy:['#efc77a','M36 76 Q60 99 84 76','M27 57q7-10 15 0 M78 57q8-10 15 0'],
-  sad:['#a8c5d7','M40 85 Q60 66 80 85','M29 58h9 M81 58h9'],
-  angry:['#dd9a82','M39 83 Q60 70 81 83','M26 47l17 8 M77 55l17-8 M30 62h8 M80 62h8'],
-  worry:['#b1c5a3','M53 80 Q60 73 67 80 Q60 86 53 80','M26 58q8-10 16-6 M78 52q8-4 16 6 M30 63h6 M84 63h6']
- }[tone];
- return '<svg viewBox="0 0 120 120" class="feeling-face" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="'+art[0]+'" stroke="#886858" stroke-width="2"/><circle cx="26" cy="74" r="8" fill="#c86d5d" opacity=".35"/><circle cx="94" cy="74" r="8" fill="#c86d5d" opacity=".35"/><path d="'+art[1]+' '+art[2]+'" fill="none" stroke="#493c38" stroke-linecap="round" stroke-width="5"/></svg>';
+ return '<span class="feeling-face" aria-hidden="true">'+storyImage('feel-'+tone)+'</span>';
 }
 function feelingView(a){
  if(scenePos===99)return studioDone(a);

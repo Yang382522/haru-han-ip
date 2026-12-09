@@ -64,10 +64,6 @@ function illustratedStep(a,n){
  if(animated)return animated;
  if(a.id==='pool'&&dinoLines[n])return '<div class="lesson-picture dino-picture">'+picture('pool','손을 흔드는 초록색 아기 공룡 초록이')+'</div>';
  if(a.id==='tidy')return '<div class="lesson-picture">'+picture(['tidy-train','tidy-book','tidy-floor'][n],a.steps[n])+'</div>';
- if(a.gallery){
-  const alts=['거울 앞에서 칫솔에 치약을 준비하는 아이','세면대 거울을 보며 앞니를 닦는 아이','어금니 쪽을 닦는 아이','칫솔을 컵에 세워 두는 아이'];
-  return '<div class="lesson-picture"><img class="story-picture" src="./brush-'+(n+1)+'.webp" alt="'+esc(alts[n])+'"></div>';
- }
  if(a.group==='habits'&&COVER[a.id])return '<div class="lesson-picture">'+picture(COVER[a.id],a.title)+'</div>';
  if(COVER[a.id])return '<div class="lesson-picture wide-story">'+picture(COVER[a.id],a.title)+'</div>';
  return '';
