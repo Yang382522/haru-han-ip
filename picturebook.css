@@ -93,3 +93,9 @@ body{background:radial-gradient(ellipse at 80% -18%,#dce7cd 0,transparent 48rem)
 .landing .landing-play{width:auto;display:inline-flex;gap:6px;align-items:center;margin-top:clamp(10px,2.2vw,18px);padding:8px 13px;border-radius:50px;min-height:45px}
 .landing .landing-play svg{width:17px;height:17px}
 @media(max-width:520px){.landing .landing-play{min-height:42px;font-size:.77rem;gap:3px;padding:6px 9px;white-space:nowrap}}
+.book-tone-english{--bk-accent:#56827a;--bk-light:#e0ede5;--bk-deep:#2d5a51;--bk-wash:#edf2e5;--bk-shadow:#a0b8a8}
+.book-tone-english .book-choice{background:linear-gradient(155deg,#fffcf1,#edf1e3);border-color:#cfdaca;box-shadow:inset 0 1px 1px #fff,0 4px 0 #cbd8c8}
+.book-tone-english .book-choice.picked:not(.try-again){background:var(--bk-light);border-color:var(--bk-accent)}
+.book-tone-english .book-choice.try-again{border-color:#bc9360;background:#faf0da}
+.english-echo{color:#274f45;font-size:clamp(1.12rem,3.2vw,1.6rem);font-weight:800;display:inline-block;margin-right:.45rem}
+.english-meaning{color:#4e6257;font-size:.83rem;font-weight:650;white-space:nowrap}

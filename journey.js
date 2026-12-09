@@ -17,7 +17,7 @@ function chip(s){return pill(s)}
 function startPanel(title,sub,label='오늘은'){return '<section class="hero section-hero"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></section>'}
 const HOME_SECTIONS=[
  {id:'life',label:'생활',note:'씻고, 챙기고, 정리해요',hero:'wash',groups:['habits']},
- {id:'learn',label:'놀이',note:'세고, 듣고, 그려요',hero:'shape',groups:['math','words','feelings','play','arts','nature']},
+ {id:'learn',label:'놀이',note:'세고, 듣고, 그려요',hero:'shape',groups:['math','words','feelings','play','arts','nature','english']},
  {id:'safe',label:'안전 약속',note:'밖에 나가기 전 살펴봐요',hero:'pool-cover',groups:['safety']}
 ];
 function catalogHome(){
@@ -66,6 +66,7 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
+ if(a?.group==='english'&&nurseryAt===0){const r=nurseryCurrent(a);if(r&&!r.free){readLine(englishVisualPrompt(a,r),false,()=>readLine(r.say));return}}
  if(a)readLine(a.kind==='curriculum'?(bookCue(a,nurseryCurrent(a),nurseryAt)||soundText[7]):isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
 function detailView(){
@@ -305,4 +306,4 @@ function onJourney(action,id){
  }
  return false
 }
-function parentSources(){return '<details class="panel"><summary>이 앱의 활동 기준</summary><p class="muted">만 3~5세 공통 교육과정인 2019 개정 누리과정의 5개 영역을 참고해 새로 만든 놀이입니다. 앱의 8개 대분류는 관심사별 메뉴이며, 국가 과정의 영역명은 각 활동에 표시합니다. 놀이를 고르는 참고로 써 주세요. 진단이나 평가 도구는 아닙니다.</p><ul><li><a href="https://www.moe.go.kr/boardCnts/view.do?boardID=294&amp;boardSeq=78061&amp;lev=0&amp;m=020402&amp;s=moe" target="_blank" rel="noopener">교육부 · 2019 개정 누리과정</a> · <a href="https://i-nuri.go.kr/board/boardFile/download/26/374/26129.do" target="_blank" rel="noopener">누리과정 5개 영역 해설서</a></li><li><a href="https://www.cdc.gov/act-early/milestones/3-years.html" target="_blank" rel="noopener">CDC · 만 3세 놀이와 일상</a> · <a href="https://www.cdc.gov/act-early/milestones/4-years.html" target="_blank" rel="noopener">만 4세 놀이와 일상</a></li><li><a href="https://www.cdc.gov/drowning/prevention/index.html" target="_blank" rel="noopener">CDC · 수영장 안전과 보호자 감독</a></li><li><a href="https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=61" target="_blank" rel="noopener">Head Start · 유아 수 세기와 수량 비교</a></li><li><a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener">CDC · 손 씻기</a> · <a href="https://www.mouthhealthy.org/life-stages/babies-and-kids/healthy-habits-babies-and-kids" target="_blank" rel="noopener">미국치과협회 · 유아 양치</a></li></ul></details>'}
+function parentSources(){return '<details class="panel"><summary>이 앱의 활동 기준</summary><p class="muted">만 3~5세 공통 교육과정인 2019 개정 누리과정의 5개 영역을 참고해 새로 만든 놀이입니다. 앱 메뉴는 관심사별로 나눴으며, 누리과정에 연계한 활동에는 해당 영역을, 영어에는 별도 가정 놀이 표시를 붙였습니다. 놀이를 고르는 참고로 써 주세요. 진단이나 평가 도구는 아닙니다.</p><ul><li><a href="https://www.moe.go.kr/boardCnts/view.do?boardID=294&amp;boardSeq=78061&amp;lev=0&amp;m=020402&amp;s=moe" target="_blank" rel="noopener">교육부 · 2019 개정 누리과정</a> · <a href="https://i-nuri.go.kr/board/boardFile/download/26/374/26129.do" target="_blank" rel="noopener">누리과정 5개 영역 해설서</a></li><li><a href="https://www.cdc.gov/act-early/milestones/3-years.html" target="_blank" rel="noopener">CDC · 만 3세 놀이와 일상</a> · <a href="https://www.cdc.gov/act-early/milestones/4-years.html" target="_blank" rel="noopener">만 4세 놀이와 일상</a></li><li><a href="https://www.cdc.gov/drowning/prevention/index.html" target="_blank" rel="noopener">CDC · 수영장 안전과 보호자 감독</a></li><li><a href="https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=61" target="_blank" rel="noopener">Head Start · 유아 수 세기와 수량 비교</a></li><li><a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener">CDC · 손 씻기</a> · <a href="https://www.mouthhealthy.org/life-stages/babies-and-kids/healthy-habits-babies-and-kids" target="_blank" rel="noopener">미국치과협회 · 유아 양치</a></li></ul></details>'}

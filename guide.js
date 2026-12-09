@@ -28,18 +28,20 @@ function stopDino(){
  try{window.speechSynthesis?.cancel()}catch{}
  $('.dino-picture')?.classList.remove('dino-speaking');
 }
-function readLine(line, force=false){
+function readLine(line, force=false, after=null){
  if(!line || (!force&&!narration))return;
  stopDino(); const ticket=voiceTicket, status=$('#guide-status');
  const report=s=>{if(ticket===voiceTicket&&status?.isConnected)status.textContent=s};
+ const ended=()=>{if(ticket===voiceTicket){report('');after?.();}};
  const fallback=()=>{
   if(ticket!==voiceTicket)return;
   try{
    const synth=window.speechSynthesis;
-   const voice=synth?.getVoices().find(v=>/^ko/i.test(v.lang)&&v.localService);
+   const code=/[A-Za-z]/.test(line)&&!/[ㄱ-ㅎ가-힣]/.test(line)?'en':'ko';
+   const voice=synth?.getVoices().find(v=>v.lang.toLowerCase().startsWith(code)&&v.localService);
    if(!voice){report('소리를 재생하지 못했어요.');return}
-   const msg=new SpeechSynthesisUtterance(line);msg.voice=voice;msg.lang='ko-KR';msg.rate=.9;
-   msg.onend=()=>report('');msg.onerror=()=>report('소리를 재생하지 못했어요.');synth.speak(msg);
+   const msg=new SpeechSynthesisUtterance(line);msg.voice=voice;msg.lang=voice.lang;msg.rate=.9;
+   msg.onend=ended;msg.onerror=()=>report('소리를 재생하지 못했어요.');synth.speak(msg);
   }catch{report('소리를 재생하지 못했어요.')}
  };
  const clip=globalThis.LEAF_AUDIO?.[line];if(!clip){fallback();return}
@@ -53,7 +55,7 @@ function readLine(line, force=false){
   Promise.all([ready,loaded]).then(([,buffer])=>{
    if(ticket!==voiceTicket)return;
    const source=ac.createBufferSource();source.buffer=buffer;source.connect(ac.destination);playing=source;
-   source.onended=()=>{if(ticket===voiceTicket){playing=null;report('');$('.dino-picture')?.classList.remove('dino-speaking')}source.disconnect()};
+   source.onended=()=>{if(ticket===voiceTicket){playing=null;$('.dino-picture')?.classList.remove('dino-speaking');ended()}source.disconnect()};
    source.start(0,start,Math.min(duration,buffer.duration-start));
    report('읽어 주는 중');$('.dino-picture')?.classList.add('dino-speaking');
   }).catch(()=>{if(ticket===voiceTicket)fallback()});

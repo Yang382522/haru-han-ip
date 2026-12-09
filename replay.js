@@ -131,7 +131,8 @@ function replayDeck(a,persist=true){
   const diverse=valid.filter(r=>!memory.some(prev=>(a.id==='compare'&&prev.correct===r.correct)||(a.id==='shape'&&prev.key.split('-').at(-1)===r.key.split('-').at(-1))||(a.id==='count'&&prev.visual.split(':').at(-1)===r.visual.split(':').at(-1))||(a.id==='give'&&prev.visual.split(':')[1]===r.visual.split(':')[1])));
   const suitable=diverse.length?diverse:valid, unread=suitable.filter(r=>!past.includes(r.key));
   const notLast=suitable.filter(r=>!past.slice(0,pool.length).includes(r.key));
-  const pick=replayShuffle(unread.length?unread:notLast.length?notLast:suitable.length?suitable:set)[0];if(!pick)continue;
+  const differentSlot=a.id.startsWith('english-')?suitable.filter(r=>r.key!==past[memory.length]):[];
+  const pick=replayShuffle(unread.length?unread:notLast.length?notLast:differentSlot.length?differentSlot:suitable.length?suitable:set)[0];if(!pick)continue;
   chosen.push(pick.key);memory.push(pick);
  }
  if(persist)try{const last=[...new Set([...chosen,...past])].slice(0,Math.max(pool.length,Math.min(12,pool.reduce((sum,x)=>sum+x.length,0)-pool.length)));localStorage.setItem(replayHistoryKey,JSON.stringify({...state,[a.id]:last}));}catch{}

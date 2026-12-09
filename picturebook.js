@@ -71,6 +71,7 @@ function bookCue(a,r,n){
 }
 function bookCaption(a,r,n){
  if(!r)return '';
+ if(a.group==='english')return englishVisualPrompt(a,r);
  if(r.key){
   if(['leaf-listen-find','leaf-story-order'].includes(a.id))return BOOK_SHORT[a.id][0];
   if(a.id==='leaf-position')return r.say;
@@ -84,6 +85,6 @@ function bookProgress(n,total){return '<div class="book-progress" role="img" ari
 const bookSpeakerSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13 0a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const bookArrow='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
 const bookTick='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>';
-function bookListen(){return '<div class="book-voice"><button class="book-listen" type="button" data-action="narrate" aria-label="한 번 더 듣기">'+bookSpeakerSvg+'</button><span id="guide-status" class="sr-book" role="status"></span></div>'}
+function bookListen(label='한 번 더 듣기'){return '<div class="book-voice"><button class="book-listen" type="button" data-action="narrate" aria-label="'+esc(label)+'">'+bookSpeakerSvg+'</button><span id="guide-status" class="sr-book" role="status"></span></div>'}
 function bookNext(label,available){return '<button class="book-next primary" data-action="nur-next" type="button" '+(available?'':'disabled')+'>'+esc(label)+bookArrow+'</button>'}
 function bookRings(){return '<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="currentColor"/></svg>'}
