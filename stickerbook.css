@@ -30,3 +30,14 @@
 .stamp-admin-use p{margin:0;overflow-wrap:anywhere}.stamp-admin form{margin:12px 0}
 .stamp-status{max-width:100%;margin-bottom:5px}
 @media(max-width:380px){.stamp-path{grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:7px;padding:8px}.stamp-path .leaf-stamp{width:42px}}
+
+.stamp-edit{padding-top:12px;border-top:1px solid #ded6c5;margin-top:3px}
+.stamp-edit>summary{font-size:1rem;font-weight:760;color:#315644;min-height:44px;align-content:center;cursor:pointer}
+.stamp-edit>summary span{font-size:.87em;font-weight:600}
+.stamp-edit-list{list-style:none;padding:0;margin:9px 0;display:grid;gap:7px}
+.stamp-edit-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;padding:7px 8px;background:#fbf6e9;border:1px solid #e7ddc8;border-radius:13px}
+.stamp-edit-row .leaf-stamp{width:34px;height:34px}
+.stamp-edit-row strong,.stamp-edit-row time{display:block;overflow-wrap:anywhere}
+.stamp-edit-row time{font-size:.78rem;color:#536359}
+.stamp-edit-row button{min-height:44px;white-space:nowrap}
+.stamp-edit-row button:disabled{opacity:.63}

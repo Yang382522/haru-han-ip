@@ -50,6 +50,17 @@ function stickerBook(){
  '<section class="panel stamp-keepsakes"><div class="topline"><h2>지금까지 받은 스티커</h2>'+pill(all.length+'장')+'</div><p class="muted">보상을 받아도 받은 스티커는 여기에 남아요.</p>'+
  (all.length?'<ul class="stamp-history">'+all.slice(0,12).map(stampItem).join('')+'</ul>'+(all.length>12?'<details><summary>이전 스티커 '+(all.length-12)+'장 보기</summary><ul class="stamp-history">'+all.slice(12).map(stampItem).join('')+'</ul></details>':''):'<p class="stamp-empty-book">'+stamp()+'<span>“다 했어요”를 누르고 보호자가 확인하면 첫 장을 받을 수 있어요.</span></p>')+'</section>';
 }
+function stickerEditRow({date,id},canRevoke){
+ const name=stampName(id), dayLabel=stampDate(date), action=b('승인 취소','revoke-sticker',date+':'+id,'quiet',!canRevoke)
+  .replace('<button ', '<button aria-label="'+esc(name+' · '+dayLabel+' 스티커 승인 취소')+'" ');
+ return '<li class="stamp-edit-row">'+stamp(id)+'<div><strong>'+esc(name)+'</strong><time datetime="'+esc(date)+'">'+esc(dayLabel)+'</time></div>'+action+'</li>';
+}
+function stickerEdit(){
+ const all=stampRecords('sticker'), canRevoke=bank()>0, limit=12;
+ return '<details class="stamp-edit" id="sticker-edits"><summary id="sticker-edit-title">붙인 스티커 수정 <span>('+all.length+'장)</span></summary>'+
+ (all.length?'<p class="muted small">'+(canRevoke?'승인을 취소하면 스티커 한 장이 빠지고, 활동은 다시 확인할 수 있어요. 이미 받은 보상은 바뀌지 않아요.':'보상에 쓸 수 있는 스티커가 0장이에요. 이미 보상에 사용한 수만큼은 취소할 수 없어요.')+'</p><ul class="stamp-edit-list">'+all.slice(0,limit).map(row=>stickerEditRow(row,canRevoke)).join('')+'</ul>'+
+ (all.length>limit?'<details><summary>이전 기록 '+(all.length-limit)+'장 보기</summary><ul class="stamp-edit-list">'+all.slice(limit).map(row=>stickerEditRow(row,canRevoke)).join('')+'</ul></details>':''):'<p class="muted small">아직 붙인 스티커가 없어요.</p>')+'</details>';
+}
 function stickerSettings(){
  const n=bank(), goal=model.goal;
  return '<section class="panel stamp-admin"><div class="topline"><h2>스티커와 보상</h2>'+pill('보상에 쓸 수 있는 '+n+'장')+'</div><p class="muted small">하루 생활에서 스티커를 켠 활동만, 보호자가 완료를 확인한 뒤 지급됩니다. 같은 활동은 하루 한 장입니다.</p><form data-form="reward">'+fld('목표 스티커 수','<input type="number" name="goal" min="1" max="40" required value="'+goal+'">')+fld('아이 화면의 보상 이름','<input name="reward" required maxlength="70" value="'+esc(model.reward)+'">')+'<div class="buttons"><button type="submit">보상 설정 저장</button></div></form><div class="stamp-admin-use"><p><strong>'+esc(model.reward)+'</strong><small>'+(n<goal?'보상 사용까지 '+(goal-n)+'장 남았습니다.':goal+'장을 사용하면 '+(n-goal)+'장이 남습니다.')+'</small></p>'+b('보상 사용하기','redeem','','quiet',n<goal)+'</div></section>';

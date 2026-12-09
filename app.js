@@ -47,8 +47,8 @@ function fld(label,h){return '<label class="field">'+label+h+'</label>'}
 function missionForm(m={}){return '<form data-form="mission" data-id="'+esc(m.id??'')+'">'+fld('이름','<input name="title" required maxlength="50" value="'+esc(m.title)+'">')+fld('안내 문구','<input name="text" maxlength="120" value="'+esc(m.text)+'">')+'<label><input type="checkbox" name="sticker" '+(m.sticker?'checked':'')+'> 완료 확인 후 스티커 지급</label><div class="buttons"><button type="submit">저장</button>'+(m.id&&model.missions.length>1?b('이 항목 삭제','delete-mission',m.id,'quiet'):'')+'</div></form>'}
 function cardForm(c={}){return '<form data-form="card" data-id="'+esc(c.id??'')+'">'+fld('카드 이름','<input name="title" required maxlength="50" value="'+esc(c.title)+'">')+fld('순서 (한 줄에 한 단계)','<textarea name="steps" required maxlength="900">'+esc(c.steps?.join('\n'))+'</textarea>')+'<div class="buttons"><button type="submit">저장</button>'+(c.id&&model.cards.length>1?b('이 카드 삭제','delete-card',c.id,'quiet'):'')+'</div></form>'}
 function parent(){
- const pending=[];for(const [d,row] of Object.entries(model.days).sort(([a],[b])=>b.localeCompare(a)))for(const [id,s] of Object.entries(row))if(s==='pending'){const m=byId(id);if(m)pending.push('<div class="mission"><strong>'+esc(m.title)+'</strong><small>'+d+'</small><div class="buttons">'+b('확인하고 스티커 주기','approve',d+':'+id,'primary')+b('되돌리기','undo',d+':'+id,'quiet')+'</div></div>')}
- return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid"><section class="panel vstack quick-review" aria-labelledby="pendingTitle"><h2 id="pendingTitle" tabindex="-1">스티커 확인 '+pending.length+'건</h2>'+(pending.join('')||'<p class="muted">확인할 활동이 없어요.</p>')+'</section>'+catalogSetup()+stickerSettings()+'<div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
+ const pending=[];for(const [d,row] of Object.entries(model.days).sort(([a],[b])=>b.localeCompare(a)))for(const [id,s] of Object.entries(row))if(s==='pending'){const m=byId(id);if(m)pending.push('<div class="mission"><strong>'+esc(m.title)+'</strong><small>'+d+'</small><div class="buttons">'+b('확인하고 스티커 주기','approve',d+':'+id,'primary')+b('스티커 없이 완료','pending-done',d+':'+id,'quiet')+b('완료 취소','undo',d+':'+id,'quiet')+'</div></div>')}
+ return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid"><section class="panel vstack quick-review" aria-labelledby="pendingTitle"><h2 id="pendingTitle" tabindex="-1">스티커 확인 '+pending.length+'건</h2>'+(pending.join('')||'<p class="muted">확인할 활동이 없어요.</p>')+stickerEdit()+'</section>'+catalogSetup()+stickerSettings()+'<div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
 }
 function traceInit(){
  const canvas=view.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -67,10 +67,11 @@ function draw(){
  $('#soundControl').innerHTML=muteButton();initSoundControl();
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  $('#parentBtn').textContent=page==='parent'?'아이 화면':'보호자 모드';
+ const editsOpen=page==='parent'&&$('#sticker-edits')?.open;
  view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent})[page]();
  $('#backGroup').hidden=page!=='detail';
  if(page==='detail'){if(['trace','voice'].includes(mode()))traceInit();basketInit();if(mode()==='curriculum')curriculumInit()}
- if(page==='parent')catalogInit();
+ if(page==='parent'){catalogInit();if(editsOpen)$('#sticker-edits').open=true;}
  if(page==='parent')$('#backup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error();const data=validate(JSON.parse(await file.text()));if(confirm('지금 기록을 백업 파일의 내용으로 바꿀까요?')){model=data;step={};save('백업을 복원했어요.')}}catch{announce('이 파일은 하루 한 잎 백업으로 읽을 수 없어요.')}};
 }
 function validate(s){
@@ -104,7 +105,27 @@ view.addEventListener('click',e=>{
  if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
  if(a==='wipe'){traceInit();return}
  if(page!=='parent')return;
- if(a==='approve'||a==='undo'){const [d,k]=id.split(':');const row=model.days[d];if(row?.[k]==='pending'){if(a==='approve')row[k]='sticker';else delete row[k];save(a==='approve'?'스티커 1장을 붙였어요.':'확인 요청을 취소했어요.');if(usingKeyboard)($('[data-action="approve"]')||$('#pendingTitle'))?.focus({preventScroll:true})}return}
+ if(a==='revoke-sticker'){
+  const [d,k]=id.split(':'), row=model.days[d];
+  if(row?.[k]!=='sticker')return;
+  if(bank()===0){announce('이미 보상에 사용한 수만큼은 취소할 수 없어요.');return}
+  const known=!!byId(k);
+  row[k]=known?'pending':'done';
+  save(known?'스티커 1장을 뗐어요. 다시 확인하거나 스티커 없이 완료할 수 있어요.':'스티커 1장을 뗐어요. 이전 활동의 완료 기록은 그대로 남아요.');
+  if(usingKeyboard){
+   const same=known&&[...document.querySelectorAll('[data-action="approve"]')].find(el=>el.dataset.id===id);
+   (same||$('#sticker-edit-title'))?.focus();
+  }
+  return;
+ }
+ if(a==='approve'||a==='undo'||a==='pending-done'){
+  const [d,k]=id.split(':'), row=model.days[d];
+  if(row?.[k]!=='pending')return;
+  if(a==='undo')delete row[k];else row[k]=a==='approve'?'sticker':'done';
+  save(a==='approve'?'스티커 1장을 붙였어요.':a==='pending-done'?'스티커 없이 완료로 남겼어요.':'완료 기록을 취소했어요.');
+  if(usingKeyboard)($('[data-action="approve"]')||$('#pendingTitle'))?.focus({preventScroll:true});
+  return;
+ }
  if(a==='redeem'&&bank()>=model.goal&&confirm('“'+model.reward+'”에 스티커 '+model.goal+'장을 사용할까요? 모아둔 그림 스티커 기록은 남아요.')){model.spent+=model.goal;save('보상을 사용했어요.')}
  if(a==='delete-mission'||a==='delete-card'){const key=a==='delete-mission'?'missions':'cards';if(model[key].length>1&&confirm('이 항목을 지울까요? 이미 받은 스티커는 유지돼요.')){model[key]=model[key].filter(x=>x.id!==id);if(key==='missions')for(const row of Object.values(model.days))if(row[id]==='pending')delete row[id];save('항목을 지웠어요.')}}
  if(a==='export'){const f=new Blob([JSON.stringify(model,null,2)],{type:'application/json'}),u=URL.createObjectURL(f),link=document.createElement('a');link.href=u;link.download='하루한잎-'+day()+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
