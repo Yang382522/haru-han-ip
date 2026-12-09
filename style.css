@@ -165,3 +165,7 @@ header{gap:12px}.header-tools{display:flex;gap:7px;align-items:center}.header-to
 .admin-story-marker{position:absolute;left:var(--mark-x);top:var(--mark-y);translate:-50% -50%;width:14px;height:14px;border-radius:50%;background:#e9c168;box-shadow:0 0 0 4px #fff2b1bb}
 .admin-preview-trace{width:100%;padding:17px;background:repeating-linear-gradient(#fffaf0,#fffaf0 24px,#dfdac9 25px,#fffaf0 26px);font-size:3.2rem;font-weight:800;letter-spacing:.05em;color:#75806b}
 @media(max-width:640px){.admin-cards{grid-template-columns:minmax(0,1fr)}.settings-row.admin-activity{grid-template-columns:80px minmax(0,1fr)}}
+
+/* Narration fallback is visible only when a requested clip cannot play. */
+.sound-help:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:5px}
+.sound-help small{max-width:14em;white-space:normal;text-align:right;color:#4b5c4c;font-size:.78rem}

@@ -19,51 +19,134 @@ function voiceLine(a,n){
  if(a.kind==='voice')return soundText[1];
  return a.steps?.[n];
 }
-let playing=null,voiceTicket=0, narration=true, ac=null;
+let playing=null,voiceTicket=0,narration=true,ac=null,audioRetry=null,preferNativeVoice=false;
 const audioBuffers=new Map();
 try{narration=localStorage.getItem('leaf-narration')!=='off'}catch{}
+function voiceSession(type='playback'){
+ // Safari treats Web Audio as ambient unless explicitly marked as playback.
+ try{if(navigator.audioSession&&navigator.audioSession.type!==type)navigator.audioSession.type=type}catch{}
+}
+function audioContext(){
+ const Engine=window.AudioContext||window.webkitAudioContext;
+ if(!Engine)return null;
+ if(!ac||ac.state==='closed')ac=new Engine();
+ return ac;
+}
+function prepareVoice(){
+ if(!narration)return;
+ voiceSession();
+ // Run on the actual tap/key event, before an async activity sequence.
+ try{const context=audioContext();if(context&&context.state!=='running')Promise.resolve(context.resume()).catch(()=>{})}catch{}
+}
+function deadline(p,ms){
+ return new Promise((resolve,reject)=>{
+  const id=setTimeout(()=>reject(Error('audio timeout')),ms);
+  Promise.resolve(p).then(v=>{clearTimeout(id);resolve(v)},e=>{clearTimeout(id);reject(e)});
+ });
+}
 function stopDino(){
  voiceTicket++;
  if(playing){try{playing.stop()}catch{}playing=null}
  try{window.speechSynthesis?.cancel()}catch{}
  $('.dino-picture')?.classList.remove('dino-speaking');
 }
+function narrationStatus(retry){
+ audioRetry=retry;
+ const help=$('#soundHelp');
+ if(help)help.hidden=!retry;
+}
 function readLine(line, force=false, after=null){
- if(!line || (!force&&!narration))return;
- stopDino(); const ticket=voiceTicket, status=$('#guide-status');
+ if(!line||(!force&&!narration))return;
+ stopDino(); voiceSession();
+ const ticket=voiceTicket,status=$('#guide-status');
  const report=s=>{if(ticket===voiceTicket&&status?.isConnected)status.textContent=s};
- const ended=()=>{if(ticket===voiceTicket){report('');after?.();}};
- const fallback=()=>{
+ const ended=()=>{if(ticket===voiceTicket){report('');after?.()}};
+ const show=()=>{
+  if(ticket!==voiceTicket)return;
+  narrationStatus(null);report('읽어 주는 중');$('.dino-picture')?.classList.add('dino-speaking');
+ };
+ const failed=()=>{
+  if(ticket!==voiceTicket)return;
+  report('소리를 시작하지 못했어요.');
+  narrationStatus({line});
+  // Timed activities must not stop progressing just because narration failed.
+  after?.();
+ };
+ const clip=globalThis.LEAF_AUDIO?.[line];
+ const speak=()=>{
   if(ticket!==voiceTicket)return;
   try{
    const synth=window.speechSynthesis;
    const code=/[A-Za-z]/.test(line)&&!/[ㄱ-ㅎ가-힣]/.test(line)?'en':'ko';
    const voice=synth?.getVoices().find(v=>v.lang.toLowerCase().startsWith(code)&&v.localService);
-   if(!voice){report('소리를 재생하지 못했어요.');return}
+   if(!voice){failed();return}
    const msg=new SpeechSynthesisUtterance(line);msg.voice=voice;msg.lang=voice.lang;msg.rate=.9;
-   msg.onend=ended;msg.onerror=()=>report('소리를 재생하지 못했어요.');synth.speak(msg);
-  }catch{report('소리를 재생하지 못했어요.')}
+   let timer,done=false;
+   const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(ticket===voiceTicket){playing=null;$('.dino-picture')?.classList.remove('dino-speaking');if(ok)ended();else failed()}};
+   timer=setTimeout(()=>{finish(false);try{synth.cancel()}catch{}},2500);
+   playing={stop(){done=true;clearTimeout(timer);synth.cancel()}};
+   msg.onstart=()=>{if(!done){clearTimeout(timer);show()}};
+   msg.onend=()=>finish(true);msg.onerror=()=>finish(false);synth.speak(msg);
+  }catch{failed()}
  };
- const clip=globalThis.LEAF_AUDIO?.[line];if(!clip){fallback();return}
+ if(!clip){speak();return}
+ const [path,start,duration]=clip;
+ const native=()=>{
+  if(ticket!==voiceTicket)return;
+  const AudioElement=window.Audio;
+  if(!AudioElement){speak();return}
+  let media,timer=null,stopTimer=null,done=false;
+  const finish=(ok,wasStopped=false)=>{
+   if(done)return;done=true;clearTimeout(timer);clearTimeout(stopTimer);
+   if(media){media.onloadedmetadata=media.ontimeupdate=media.onended=media.onerror=media.onseeked=null;media.pause();}
+   if(ticket!==voiceTicket||wasStopped)return;
+   playing=null;
+   $('.dino-picture')?.classList.remove('dino-speaking');
+   if(ok)ended();else speak();
+  };
+  try{
+   media=new AudioElement();media.preload='auto';media.setAttribute('playsinline','');
+   playing={stop(){finish(false,true)}};
+   media.src='./'+path+'#t='+start+','+(start+duration);
+   // Until the browser has honored the fragment seek, nothing from an adjacent line may be audible.
+   media.muted=true;
+   const unmute=()=>{if(!done&&media.currentTime>=Math.max(0,start-.04)&&media.currentTime<start+duration){
+    media.muted=false;
+    if(!media.paused&&timer!==null){clearTimeout(timer);timer=null;show();stopTimer=setTimeout(()=>finish(true),(start+duration-media.currentTime+.12)*1000);}
+   }};
+   media.onloadedmetadata=()=>{if(Math.abs(media.currentTime-start)>.04)try{media.currentTime=start}catch{};unmute()};
+   media.onseeked=unmute;
+   media.ontimeupdate=()=>{if(media.currentTime>=start+duration)finish(true);else unmute()};
+   media.onended=()=>finish(!media.muted);media.onerror=()=>finish(false);
+   timer=setTimeout(()=>finish(false),7000);
+   Promise.resolve(media.play()).then(unmute,()=>finish(false));
+  }catch{finish(false)}
+ };
  try{
-  const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine){fallback();return}
-  ac??=new AudioEngine();
-  const ready=ac.state==='running'?Promise.resolve():ac.resume();
-  const [path,start,duration]=clip;
+  if(preferNativeVoice){native();return}
+  const context=audioContext();
+  if(!context){native();return}
+  const ready=context.state==='running'?Promise.resolve():deadline(context.resume(),2500);
   let loaded=audioBuffers.get(path);
-  if(!loaded){loaded=fetch('./'+path).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(bytes=>ac.decodeAudioData(bytes)).catch(e=>{audioBuffers.delete(path);throw e});audioBuffers.set(path,loaded)}
+  if(!loaded){loaded=deadline(fetch('./'+path).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(bytes=>context.decodeAudioData(bytes)),10000).catch(e=>{audioBuffers.delete(path);throw e});audioBuffers.set(path,loaded)}
   Promise.all([ready,loaded]).then(([,buffer])=>{
    if(ticket!==voiceTicket)return;
-   const source=ac.createBufferSource();source.buffer=buffer;source.connect(ac.destination);playing=source;
+   if(context.state!=='running'||buffer.duration<=start)throw Error('audio not ready');
+   const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);playing=source;
    source.onended=()=>{if(ticket===voiceTicket){playing=null;$('.dino-picture')?.classList.remove('dino-speaking');ended()}source.disconnect()};
    source.start(0,start,Math.min(duration,buffer.duration-start));
-   report('읽어 주는 중');$('.dino-picture')?.classList.add('dino-speaking');
-  }).catch(()=>{if(ticket===voiceTicket)fallback()});
- }catch{fallback()}
+   show();
+  }).catch(()=>{if(ticket===voiceTicket){preferNativeVoice=true;native()}});
+ }catch{preferNativeVoice=true;native()}
+}
+function retryNarration(){
+ const pending=audioRetry;
+ if(!pending)return;
+ narrationStatus(null);readLine(pending.line,true);
 }
 function listen(label='다시 듣기'){
  return '<div class="listenbar">'+b('◖  '+label,'narrate','','voice-replay')+'<span id="guide-status" class="small muted" role="status"></span></div>';
 }
 function muteButton(){
- return '<button type="button" class="voice-toggle quiet" id="soundToggle" aria-pressed="'+narration+'" aria-label="자동 읽기">'+(narration?'소리 켜짐':'소리 꺼짐')+'</button>';
+ return '<button type="button" class="voice-toggle quiet" id="soundToggle" aria-pressed="'+narration+'" aria-label="자동 읽기">'+(narration?'소리 켜짐':'소리 꺼짐')+'</button><span class="sound-help" id="soundHelp" '+(audioRetry?'':'hidden')+'><button class="quiet" id="soundRetry" type="button">음성 다시 시도</button><small role="status">음성이 시작되지 않았어요. 미디어 음량도 확인해 주세요.</small></span>';
 }

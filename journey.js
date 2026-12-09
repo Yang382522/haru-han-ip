@@ -22,22 +22,26 @@ const HOME_SECTIONS=[
 ];
 const HOME_PIN_MAX=3;
 const homePinned=(all=items())=>all.filter(a=>isOn(a)&&pref(a.id).pin===true).slice(0,HOME_PIN_MAX);
-function quickPlay(active){
- const pins=homePinned(active);
- const plan=pins.length?pins:['wash','give','nature-float'].map(k=>active.find(a=>a.id===k)).filter(Boolean).slice(0,1);
- if(!plan.length)return '';
- return '<section class="quick-play" aria-labelledby="quick-play-title"><h2 id="quick-play-title">'+(pins.length?'우리 집 바로가기':'처음이라면')+'</h2><div class="quick-play-grid">'+plan.map(a=>'<button type="button" class="quick-play-tile" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작">'+(COVER[a.id]?picture(COVER[a.id]):art('leaf'))+'<span>'+esc(bookTitle(a))+'</span><i aria-hidden="true">▶</i></button>').join('')+'</div></section>';
+let chosenShelf='learn';
+const homeCover=a=>COVER[a.id]?picture(COVER[a.id]):art('leaf');
+function homeRecommendation(active){
+ const pinned=homePinned(active);
+ return {pinned,a:pinned.find(a=>!statusOf(a))||pinned[0]||
+ ['wash','brush','give','nature-float'].map(id=>active.find(a=>a.id===id)).find(a=>a&&!statusOf(a))||active[0]};
 }
+const homePlayMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 5.8v12.4a1 1 0 0 0 1.55.83l9.3-6.2a1 1 0 0 0 0-1.66l-9.3-6.2A1 1 0 0 0 9 5.8Z"/></svg>';
 function catalogHome(){
- const all=items(), active=all.filter(isOn);
- const sections=HOME_SECTIONS.map(({groups,...s})=>({...s,groups:groups.map(gi).filter(Boolean),count:active.filter(a=>groups.includes(a.group)).length}));
- const shortcuts=sections.map(s=>'<button type="button" class="home-short home-'+s.id+'" data-action="home-section" data-id="'+s.id+'" aria-controls="home-'+s.id+'">'+picture(s.hero)+'<span><strong>'+esc(s.label)+'</strong><small>'+s.count+'개 활동</small></span></button>').join('');
- const shelves=sections.map(s=>{
-  const groups=s.groups.map(g=>({g,count:active.filter(a=>a.group===g.id).length})).filter(x=>x.count);
-  return '<section id="home-'+s.id+'" class="home-shelf home-'+s.id+'" aria-labelledby="home-title-'+s.id+'"><header class="home-shelf-head"><div><h2 id="home-title-'+s.id+'" tabindex="-1">'+esc(s.label)+'</h2><p>'+esc(s.note)+'</p></div>'+chip(s.count+'개 활동')+'</header>'+
-  (groups.length?'<div class="home-group-grid'+(groups.length===1?' home-single':'')+'">'+groups.map(({g,count})=>'<button class="home-group tone-'+g.tone+'" data-action="group" data-id="'+g.id+'">'+picture(COVER[g.id])+'<span class="home-group-copy"><strong>'+esc(g.name)+'</strong><small>'+esc(g.sub)+'</small></span><span class="home-count">'+count+'개</span></button>').join('')+'</div>':'<p class="home-empty">지금 보이는 활동이 없어요.</p>')+'</section>';
- }).join('');
- return '<section class="home-intro" aria-labelledby="home-heading"><div><h1 id="home-heading">오늘, 뭐 해볼까?</h1><p>우리 집 활동 '+active.length+'개'+(all.length>active.length?' · 보호자 모드에서 더 보기':'')+'</p></div>'+bookCover('book-home')+'</section><div class="home-shortcuts" aria-label="활동 분류 바로 가기">'+shortcuts+'</div>'+quickPlay(active)+albumButton()+shelves;
+ const active=items().filter(isOn),{pinned,a}=homeRecommendation(active);
+ const hero=a?'<button type="button" class="first-play" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작"><span class="first-play-copy"><span class="first-play-title">'+esc(bookTitle(a))+'</span><span class="first-play-start">'+homePlayMark+'<span>시작</span></span></span><span class="first-play-art" aria-hidden="true">'+homeCover(a)+'</span></button>':'<p class="home-empty">보호자 화면에서 활동을 켜면 여기에 보여요.</p>';
+ const shortcuts=HOME_SECTIONS.map(s=>'<button type="button" class="first-door home-'+s.id+'" data-action="home-section" data-id="'+s.id+'"><span class="first-door-art" aria-hidden="true">'+picture(s.hero)+'</span><span>'+esc(s.label)+'</span></button>').join('');
+ return '<section class="first-home" aria-labelledby="home-heading"><h1 id="home-heading">'+'오늘 뭐 해볼까요?'+'</h1>'+hero+'<div class="first-doors" aria-label="활동과 스티커북">'+shortcuts+'<button type="button" class="first-door first-album" data-action="album" aria-label="내 스티커북"><span class="first-door-art" aria-hidden="true">'+stamp()+'</span><span>스티커북</span></button></div></section>';
+}
+function shelfView(){
+ const shelf=HOME_SECTIONS.find(s=>s.id===chosenShelf)||HOME_SECTIONS[1];
+ const active=items().filter(isOn), pinned=homePinned(active);
+ const pinRow=pinned.length?'<section class="shelf-favorites" aria-labelledby="shelf-favorites-title"><h2 id="shelf-favorites-title">우리 집 바로가기</h2><div class="home-group-grid">'+pinned.map(a=>'<button type="button" class="shelf-door" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작"><span class="shelf-door-art">'+homeCover(a)+'</span><strong>'+esc(bookTitle(a))+'</strong></button>').join('')+'</div></section>':'';
+ const groups=shelf.groups.map(gi).filter(g=>g&&active.some(a=>a.group===g.id));
+ return '<section class="shelf-picker" aria-labelledby="shelf-title"><h1 id="shelf-title">'+esc(shelf.label)+'</h1>'+pinRow+(groups.length?'<div class="home-group-grid">'+groups.map(g=>'<button type="button" class="shelf-door tone-'+g.tone+'" data-action="group" data-id="'+g.id+'"><span class="shelf-door-art">'+picture(COVER[g.id])+'</span><strong>'+esc(g.name)+'</strong></button>').join('')+'</div>':'<p class="home-empty">지금 보이는 활동이 없어요.</p>')+'</section>';
 }
 function listView(){
  const g=gi(chosenGroup);if(!g)return catalogHome();
@@ -234,7 +238,7 @@ function catalogRows(){
 }
 function catalogSetup(){
  const g=gi(parentGroup)||GROUPS[0], all=items();
- return '<section class="panel admin-catalog"><div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 누르면 화면을 미리 볼 수 있어요. 홈에 고정해도 나머지 활동은 그대로예요.</p><p id="pinCount" class="muted small">홈 바로가기 '+homePinned(all).length+' / '+HOME_PIN_MAX+'개</p></div>'+chip(all.filter(isOn).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
+ return '<section class="panel admin-catalog"><div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 눌러 미리 보세요. 고정한 활동 중 하나는 홈에, 나머지는 놀이 → 우리 집 바로가기에 보여요.</p><p id="pinCount" class="muted small">홈 바로가기 '+homePinned(all).length+' / '+HOME_PIN_MAX+'개</p></div>'+chip(all.filter(isOn).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
 }
 function catalogInit(){
  const group=$('#parentGroup'), filter=$('#catalogSearch'), list=$('#catalogList');
