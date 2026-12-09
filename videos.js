@@ -31,14 +31,14 @@ const VIDEO_GUIDE=[
 ];
 const VIDEO_WHEN={before:'활동 전',after:'활동 후'};
 const videoChannel='Super Simple Songs';
-// Leave off until the deploying site has been designated as child-directed in Search Console.
-const YOUTUBE_INLINE_ENABLED=false;
+// Scope only the exact URL-prefix property verified and tagged as child-directed.
+const YOUTUBE_INLINE_ENABLED=globalThis.location?.origin==='https://yang382522.github.io'&&globalThis.location.pathname.startsWith('/haru-han-ip/');
 function videoControl(v){
  if(v.file||YOUTUBE_INLINE_ENABLED)return '<button type="button" class="video-play" data-action="video-play" data-id="'+v.id+'" aria-label="'+esc(v.title+' · 앱에서 재생')+'">앱에서 재생</button>';
  return '<a class="video-original" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(v.title+' · 유튜브 원본, 외부에서 열기')+'">원본 보기 · 외부 링크</a>';
 }
 function videoCredit(v){
- if(!v.file)return '<small>'+videoChannel+' · YouTube 앱 내 재생 준비 중</small>';
+ if(!v.file)return '<small>'+videoChannel+' · '+(YOUTUBE_INLINE_ENABLED?'YouTube 플레이어 · 인터넷 필요':'외부 원본 링크')+'</small>';
  return '<small class="video-copyright"><a href="'+v.source+'" target="_blank" rel="noopener noreferrer">'+esc(v.credit)+' · 원본</a> · <a href="'+v.terms+'" target="_blank" rel="noopener noreferrer">'+esc(v.license)+'</a> · '+esc(v.changes)+'</small>';
 }
 function videoCard(v,quick=false){
@@ -46,7 +46,7 @@ function videoCard(v,quick=false){
  const unique=(quick?'recent-':'shelf-')+v.id;
  return '<details class="video-card" id="'+unique+'" name="'+(quick?'recent-videos':'shelf-videos')+'"><summary><span class="video-cover" aria-hidden="true">'+(COVER[a.id]?picture(COVER[a.id]):stamp())+'</span><span class="video-card-copy"><small class="video-when">'+VIDEO_WHEN[v.timing]+'</small><strong>'+esc(bookTitle(a))+'</strong><span'+(v.file?'':' lang="en"')+'>'+esc(v.title)+'</span></span></summary><div class="video-card-body"><p>'+esc(v.note)+'</p>'+videoCredit(v)+videoControl(v)+'</div></details>';
 }
-const videoPlayerSrc=id=>/^[-\w]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0':'';
+const videoPlayerSrc=id=>/^[-\w]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&playsinline=1&rel=0':'';
 function openVideo(id){
  const video=VIDEO_GUIDE.find(v=>v.id===id), dialog=$('#leaf-player'), host=$('#leaf-player-media');
  if(!video||(!video.file&&!YOUTUBE_INLINE_ENABLED)||!dialog||!host)return;
@@ -67,11 +67,11 @@ function openVideo(id){
  }else{
   media.title=video.title+' · YouTube 영상';
   media.referrerPolicy='strict-origin-when-cross-origin';
-  media.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+  media.allow='encrypted-media; fullscreen; picture-in-picture';
   media.allowFullscreen=true;
   media.src=videoPlayerSrc(video.id);
  }
- $('#leaf-player-help').textContent='재생되지 않으면 인터넷을 확인해 주세요. 닫아도 하던 활동은 그대로예요.';
+ $('#leaf-player-help').textContent=video.file?'재생되지 않으면 인터넷을 확인해 주세요. 닫아도 하던 활동은 그대로예요.':'재생 버튼을 눌러 주세요. 광고나 추천 영상은 YouTube 플레이어에 표시될 수 있어요.';
  if(!dialog.open)dialog.showModal();
  host.replaceChildren(media);
  if(video.file)media.play().catch(()=>{});
@@ -88,5 +88,5 @@ function videoView(){
  const recent=recentActivity?VIDEO_GUIDE.filter(v=>v.activity===recentActivity.id):[];
  const quick=recentActivity?'<section class="panel video-recent" aria-labelledby="video-recent-title"><div class="eyebrow">방금 본 활동</div><h2 id="video-recent-title">'+esc(bookTitle(recentActivity))+'</h2><div class="video-grid">'+(recent.map(v=>videoCard(v,true)).join('')||'<p class="muted">이 활동에는 연결한 영상이 없어요.</p>')+'</div></section>':'';
  const shelves=sections.map(s=>'<section class="home-shelf home-'+s.id+'" id="videos-'+s.id+'" aria-labelledby="videos-title-'+s.id+'"><header class="home-shelf-head"><div><h2 id="videos-title-'+s.id+'" tabindex="-1">'+esc(s.label)+'</h2></div>'+pill(s.qty+'개 영상')+'</header>'+(s.videoGroups.map(({g,vids})=>'<section class="video-group"><h3>'+esc(g.name)+'</h3><div class="video-grid">'+vids.map(v=>videoCard(v)).join('')+'</div></section>').join('')||'<p class="home-empty">아직 연결한 영상이 없어요.</p>')+'</section>').join('');
- return '<section class="home-intro video-intro"><div><div class="eyebrow">보호자와 함께</div><h1>활동과 이어 보는 영상</h1><p>‘앱에서 재생’이 있는 영상은 화면을 벗어나지 않아요. YouTube 영상은 아직 원본 링크로만 열 수 있어요.</p></div>'+bookCover('book-home')+'</section><div class="home-shortcuts" aria-label="영상 분류 바로 가기">'+shortcuts+'</div>'+quick+shelves;
+ return '<section class="home-intro video-intro"><div><div class="eyebrow">보호자와 함께</div><h1>활동과 이어 보는 영상</h1><p>'+(YOUTUBE_INLINE_ENABLED?'고른 영상만 앱 안에서 열려요. 인터넷이 필요하고, YouTube 플레이어에서 광고나 추천 영상이 보일 수 있어요.':'‘앱에서 재생’이 있는 영상은 화면을 벗어나지 않아요. 여기서는 YouTube 영상이 원본 링크로만 열려요.')+'</p></div>'+bookCover('book-home')+'</section><div class="home-shortcuts" aria-label="영상 분류 바로 가기">' +shortcuts+'</div>'+quick+shelves+'<details class="panel video-privacy"><summary>영상 재생과 개인정보</summary><p>하루 한 잎의 활동 기록과 스티커는 기기에 저장되며 YouTube에 보내지 않습니다. YouTube 영상의 앱 재생을 누르면 Google의 개인정보 보호 강화 플레이어가 연결되며, Google이 재생에 필요한 기기·연결 정보를 처리할 수 있습니다.</p><p><a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침</a> · <a href="https://www.youtube.com/t/terms?hl=ko" target="_blank" rel="noopener noreferrer">YouTube 서비스 약관</a></p></details>';
 }
