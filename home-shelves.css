@@ -1,0 +1,31 @@
+/* Three readable shelves, with all subcategories visible and no time-based gating. */
+.home-intro{border:1px solid #dbe2cc;border-radius:25px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,34%);align-items:stretch;background:#e7ecd8;box-shadow:0 7px 19px #5048340f;min-height:112px}
+.home-intro>div{padding:clamp(14px,3vw,27px)}
+.home-intro h1{font-size:clamp(1.45rem,5.5vw,2.65rem);line-height:1.11;margin:0 0 7px;letter-spacing:-.065em;word-break:keep-all}
+.home-intro p{font-size:.95rem;font-weight:670;color:#465d4b;word-break:keep-all;margin:0}
+.home-intro .book-img{height:100%;aspect-ratio:auto;mask-image:linear-gradient(90deg,transparent,#000 21%);object-fit:cover;min-height:100%}
+.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,14px);margin:clamp(12px,2.5vw,19px) 0 clamp(24px,4vw,34px)}
+.home-life{--shelf-wash:#f5e8d7;--shelf-edge:#e2c9aa;--shelf-text:#5e4937}
+.home-learn{--shelf-wash:#e6edda;--shelf-edge:#cfdcbb;--shelf-text:#385844}
+.home-safe{--shelf-wash:#e2ede9;--shelf-edge:#c4d8d1;--shelf-text:#32564d}
+.home-short{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:clamp(7px,1.4vw,12px);min-width:0;min-height:70px;padding:clamp(5px,1.5vw,11px);border-radius:clamp(13px,3vw,18px);background:var(--shelf-wash);border-color:var(--shelf-edge);color:var(--shelf-text);box-shadow:0 3px 0 var(--shelf-edge)}
+.home-short img,.home-short .book-img{width:clamp(34px,8vw,66px);aspect-ratio:1;height:auto;object-fit:cover;border-radius:10px;flex-shrink:0}.home-short .book-img{display:block}
+.home-short strong,.home-short small{display:block;word-break:keep-all;line-height:1.18}
+.home-short strong{font-size:clamp(.87rem,2.5vw,1.22rem);font-weight:820;letter-spacing:-.045em}.home-short small{font-size:clamp(.66rem,1.5vw,.81rem);font-weight:640;margin-top:4px;color:var(--shelf-text)}
+.home-shelf{margin:0 0 clamp(18px,3.5vw,28px);padding:clamp(10px,2.4vw,22px);border-radius:clamp(17px,3.4vw,24px);background:var(--shelf-wash);border:1px solid var(--shelf-edge);scroll-margin-top:12px}
+.home-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.home-shelf-head h2{font-size:clamp(1.2rem,3.7vw,1.65rem);color:var(--shelf-text);margin:0;outline:none}
+.home-shelf-head h2:focus-visible{outline:2px solid var(--shelf-text);outline-offset:4px;border-radius:3px}
+.home-shelf-head p{font-size:clamp(.78rem,2vw,.93rem);color:var(--shelf-text);margin:4px 0 0}
+.home-shelf-head .pill{background:#fff8ec;border-color:var(--shelf-edge);color:var(--shelf-text);flex-shrink:0}
+.home-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,13px)}.home-group-grid.home-single{grid-template-columns:1fr}
+.home-group{display:grid;grid-template-columns:clamp(48px,12vw,105px) minmax(0,1fr) auto;gap:clamp(6px,2vw,15px);align-items:center;min-height:clamp(73px,11vw,111px);padding:clamp(5px,1.3vw,9px);width:100%;text-align:left;border-radius:16px;background:#fffaf0;border:1px solid #e5d8bf;box-shadow:0 3px 0 #d8cbb0;color:#294638}
+.home-group>img,.home-group>.book-img{display:block;width:100%;aspect-ratio:1.12;max-height:91px;object-fit:cover;border-radius:10px}
+.home-group-copy strong,.home-group-copy small{display:block;line-height:1.23;word-break:keep-all}.home-group-copy strong{font-size:clamp(.96rem,2.4vw,1.21rem);letter-spacing:-.046em}.home-group-copy small{color:#536359;font-size:clamp(.74rem,1.73vw,.91rem);margin-top:4px;font-weight:520}
+.home-count{background:#f1eddf;border-radius:35px;padding:3px 7px;font-size:.79rem;white-space:nowrap;margin-right:3px}
+.home-empty{background:#fffbef;padding:10px;border-radius:12px;color:var(--shelf-text)}
+.list-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+@media(max-width:560px){
+ .home-short{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:90px}.home-short img,.home-short .book-img{width:41px}.home-short small{margin-top:3px}
+ .home-group-grid{grid-template-columns:1fr}.home-group>img,.home-group>.book-img{aspect-ratio:1.12}
+}

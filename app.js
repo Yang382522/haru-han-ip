@@ -19,7 +19,7 @@ const mode=()=>page==='detail'?getCurrent()?.kind:page;
 const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){
  const isVoice=mode()==='voice';
- const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets">'+['나무','바다','사과','하늘'].map(w=>b(w,'choose',w,'quiet')).join('')+'</div>';
+ const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets trace-picture-options" aria-label="따라 쓸 낱말 고르기">'+[['나무','tree'],['바다','wave'],['사과','apple'],['하늘','sky']].map(([w,pic])=>'<button type="button" class="quiet trace-picture-choice" aria-pressed="'+(word===w)+'" data-action="choose" data-id="'+w+'">'+paperSvg(pic)+'<span>'+w+'</span></button>').join('')+'</div>';
  return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
 }
 function say(){
@@ -91,6 +91,7 @@ $('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');
 view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
+ if(a==='home-section'&&page==='menu'){const section=HOME_SECTIONS.find(s=>s.id===id);const head=section&&document.getElementById('home-title-'+section.id);if(head){head.focus({preventScroll:true});const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;head.closest('section').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}return}
  if(onJourney(a,id))return;
  if(a==='speak'&&mode()==='voice'){stopDino();say();return}
  if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
@@ -114,5 +115,17 @@ view.addEventListener('submit',e=>{
  const i=model[field].findIndex(x=>x.id===id);if(i<0){if(model[field].length>=100){announce('항목은 종류별로 100개까지 저장할 수 있어요.');return}model[field].push(result)}else model[field][i]=result;
  save('저장했어요.');
 });
+function showFullLibraryOnUpdate(){
+ const release='leaf-full-library-r9';
+ let visited=false;try{visited=localStorage.getItem(release)==='yes'}catch{}
+ if(visited)return;
+ const options=prefs(), hidden=Object.values(options).filter(v=>v?.show===false);
+ for(const p of hidden)delete p.show;
+ try{
+  if(hidden.length)localStorage.setItem(key,JSON.stringify(model));
+  localStorage.setItem(release,'yes');
+ }catch{}
+}
+showFullLibraryOnUpdate();
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});

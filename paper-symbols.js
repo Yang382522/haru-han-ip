@@ -38,8 +38,8 @@ const PAPER_SCENE={
  '🦆':'nature-birdwatch','🌊🦆':'nature-birdwatch','🔍':'nature-magnify','🌱':'nature-seed','🌧️':'nature-weather','🌞':'art-sky-ink','☀️':'art-sky-ink','🦕':'nature-shadow','🧺':'leaf-clothes-basket','🧱':'leaf-friend-ask','🙋':'leaf-my-boundary','🐸':'art-picture-stage','🖼️':'art-drawing-detail','🛏️':'tidy','⛰️':'nature-ramp','🦵':'leaf-body-beat','🥁':'leaf-body-beat','🪴':'nature-seed','🧼':'wash','🚰':'wash','🫧':'wash','🧸':'tidy','🏠':'leaf-friend-ask','🎨':'art-patchwork'
 };
 function paperSvg(key){return '<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><ellipse cx="48" cy="79" rx="29" ry="5" fill="#7d6b5426"/><g stroke-linejoin="round">'+PAPER_PATHS[key]+'</g></svg>'}
-function paperChoice(s){
- const key=PAPER_MAP[s];if(key)return paperSvg(key);
+function paperChoice(s,label){
+ const key=PAPER_LABEL_OVERRIDES[label]||PAPER_MAP[s];if(key)return paperSvg(key);
  const scene=PAPER_SCENE[s];if(scene)return bookCover(scene)||picture(scene);
  return '';
 }
@@ -89,3 +89,21 @@ Object.assign(PAPER_PATHS,{
  ...Object.fromEntries(['rabbit','bear','squirrel','turtle','giraffe','sheep','cat','zebra','elephant','butterfly','duck'].map(n=>[n,paperAnimal(n)]))
 });
 Object.assign(PAPER_MAP,{'🍋':'lemon','✧':'star','⏳':'timer','👀':'eye','🚿':'watering','🧣':'scarf','❄️':'flake','🛍️':'plastic','🚪':'door','🐇':'rabbit','🐻':'bear','🤝':'hand','🫶':'hand','🕰️':'clock','💬':'bubbles','🙂':'smile','🧻':'cloth','🍲':'bowl','🗃️':'drawer','🥒':'cucumber','🐿️':'squirrel','🐢':'turtle','🦒':'giraffe','🐑':'sheep','🐈':'cat','🦓':'zebra','🐘':'elephant','✏️':'pencil','🪥':'brush','🔑':'key','🦋':'butterfly','😋':'smile','🧩':'box','🥱':'sleepy','🍚':'bowl','🔓':'key','🧤':'hand','🧴':'bottle','🟫':'coaster','🫖':'teapot','🦆':'duck','🏃':'hand','🍽️':'bowl'});
+/* Unambiguous object shapes for picture choices, including pre-reading presets. */
+Object.assign(PAPER_PATHS,{
+ tree:'<path d="M45 72V54h10v18" fill="#936b4d"/><path d="M25 45q-7-17 9-22 2-14 16-14 12 0 17 13 17 5 10 22 9 13-5 20H29q-13-7-4-19Z" fill="#769762"/><path d="M30 46q10 3 19-1 11 5 23 0" fill="none" stroke="#acc28c" stroke-width="3" stroke-linecap="round"/>',
+ sky:'<circle cx="65" cy="30" r="17" fill="#e4bc6b"/><path d="M11 64q-4-11 11-14-2-14 15-16 12 0 17 11 21-4 24 11 3 9-8 15H18Z" fill="#d2e3dd"/><path d="M22 57q9 0 13-7m28 5 14 2" fill="none" stroke="#98b7b9" stroke-width="3" stroke-linecap="round"/>',
+ plate:'<ellipse cx="48" cy="53" rx="37" ry="19" fill="#ddc89f" stroke="#a88b61" stroke-width="2.6"/><ellipse cx="48" cy="49" rx="34" ry="15" fill="#f5ebd2"/><ellipse cx="48" cy="49" rx="24" ry="9" fill="#ebd9b0" stroke="#c9ac83" stroke-width="2"/>',
+ shoe:'<path d="M21 55l14-7 8-19 19 4 4 20 14 4q9 4 6 15H19q-7-9 2-17Z" fill="#b38372"/><path d="m43 38 20 3m-23 4 24 3m-45 19h67" fill="none" stroke="#f5ddb5" stroke-width="4" stroke-linecap="round"/>',
+ glove:'<path d="M37 76q0-12-14-30-4-7 3-10 3-1 11 8l-1-20q0-13 11-14 15-1 20 9 5 12 3 39l-5 18Z" fill="#8ea486"/><path d="M35 71h30" stroke="#c0c79d" stroke-width="7"/>',
+ jar:'<path d="M22 32h52l-4 41H27Z" fill="#9eae86"/><path d="M34 33q-1-20 14-20 15 0 14 20m-30 17h33m-33 8h32m-31 8h30" fill="none" stroke="#cdd1a5" stroke-width="4" stroke-linecap="round"/>',
+ bookstack:'<rect x="16" y="51" width="61" height="17" rx="4" fill="#bc8874"/><rect x="26" y="33" width="54" height="18" rx="4" fill="#789f8a"/><path d="M34 39h39m-39 5h39M23 57h47m-47 5h47" stroke="#eee0be" stroke-width="2.5" stroke-linecap="round"/>',
+ bookclosed:'<path d="M27 25h43q7 0 7 6v36H29q-10-4-8-11V32q0-6 6-7Z" fill="#b78376"/><path d="M30 55h47v12H30q-7-1-6-6t6-6Z" fill="#eee1bd"/><rect x="37" y="34" width="21" height="10" rx="3" fill="#dab586"/>',
+ bagopen:'<path d="M24 43q6-22 24-22t24 22l6 29H18Z" fill="#83a18a"/><path d="M25 48q7-24 23-25 16 1 24 25Z" fill="#596e58"/><path d="M26 49h45" stroke="#eed9a9" stroke-width="5" stroke-linecap="round"/><path d="M35 59h26" stroke="#d6b680" stroke-width="6" stroke-linecap="round"/>',
+ bookinbag:'<path d="M33 21h32v33H33Z" fill="#c98d72"/><path d="M40 25v24" stroke="#f0cc99" stroke-width="3"/><path d="M24 43h48l6 29H18Z" fill="#83a18a"/><path d="M24 47h47m-35 13h22" stroke="#d4b683" stroke-width="5" stroke-linecap="round"/>',
+ pour:'<path d="M25 55h30l-4 20H29Z" fill="#9ec2bb"/><path d="m60 22 20 7-6 26-24-8 9-23Z" fill="#86aeba"/><path d="M54 44q-9 4-14 15" stroke="#73b0b2" stroke-width="4" stroke-linecap="round" fill="none"/>',
+ tracks:'<path d="M35 30q12-2 13 10 1 15-14 13-10-2-8-12 2-8 9-11Zm22 19q13-1 13 13-1 13-14 14-13-4-11-13 2-11 12-14Z" fill="#b38a6a"/><path d="m32 25 5 2m18 18 5 1m-39-1-9 6m31 18-8 6" stroke="#d9b493" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ binocular:'<path d="m23 34 9-12h12v13h8V22h12l10 12 7 25q1 14-15 16-14 1-19-13-5 14-20 13-15-2-15-15Z" fill="#7d9586"/><circle cx="29" cy="60" r="10" fill="#55777d"/><circle cx="66" cy="60" r="10" fill="#55777d"/><path d="M24 58q3-6 8-4m30 4q3-6 8-4" stroke="#b4c4b2" stroke-width="3" stroke-linecap="round" fill="none"/>'
+});
+Object.assign(PAPER_MAP,{'🍽️':'plate','👟':'shoe','🧤':'glove','🏃':'tracks'});
+const PAPER_LABEL_OVERRIDES={'쌍안경':'binocular','책 고르기':'bookstack','덮은 책':'bookclosed','가방 열기':'bagopen','책 넣기':'bookinbag','물 따르기':'pour','한 모금 마시기':'cup','양말 서랍':'drawer'};

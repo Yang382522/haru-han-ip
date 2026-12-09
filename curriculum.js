@@ -6,9 +6,9 @@ GROUPS.push({id:'arts',name:'그림과 소리',sub:'색을 칠하고, 소리를 
 ACTIVITIES.push(...curriculumRecent);
 const curriculumArt={arts:['#f4dceb','#f2c789','#bc776c'],nature:['#dde8d2','#f3d486','#67815f'],words:['#f4e2c3','#eec386','#b67152'],feelings:['#f2dcd5','#e9af9d','#ac675f'],play:['#dce8df','#eed08a','#577b67'],habits:['#f3e4cf','#ecc18f','#b17b55']};
 const isSceneArt=s=>typeof s==='string'&&(/^(?:\.\/)?[a-zA-Z0-9_/-]+\.(webp|svg|png)$/.test(s)||s.startsWith('data:image/svg+xml,'));
-function symbol(s){
+function symbol(s,label){
  if(isSceneArt(s))return '<img class="nur-symbol nur-illustration" src="'+esc(s)+'" alt="" draggable="false">';
- return paperChoice(s)||'<span class="nur-symbol" aria-hidden="true">'+esc(s)+'</span>';
+ return paperChoice(s,label)||'<span class="nur-symbol" aria-hidden="true">'+esc(s)+'</span>';
 }
 COVER.arts='art-sky-ink';COVER.nature='nature-birdwatch';
 for(const a of curriculumRecent) COVER[a.id]=a.id;
@@ -24,7 +24,7 @@ function nurseryReset(full=false){
 }
 function nurseryCurrent(a){return a?.kind==='curriculum'?a.rounds[nurseryAt]:null}
 function nurseryPrompt(a){const r=nurseryCurrent(a);return nurseryResult||r?.say||soundText[7]}
-function nurseryFigures(cards){return '<div class="nur-figures">'+cards.map(c=>'<figure>'+symbol(c[1])+'<figcaption>'+esc(c[0])+'</figcaption></figure>').join('')+'</div>'}
+function nurseryFigures(cards){return '<div class="nur-figures">'+cards.map(c=>'<figure>'+symbol(c[1],c[0])+'<figcaption>'+esc(c[0])+'</figcaption></figure>').join('')+'</div>'}
 const isExperiment=(a,r)=>r.free&&['nature-float','nature-ramp','nature-absorb','nature-magnify','nature-shadow'].includes(a.id);
 function experimentScene(a,i){
  const pick=i===0||i===1, svg=(part,label)=>'<div class="nur-experiment"><svg viewBox="0 0 480 168" role="img" aria-label="'+esc(label)+'" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="paperSky" x2="0" y2="1"><stop stop-color="#f4ead0"/><stop offset="1" stop-color="#c9d9bc"/></linearGradient><linearGradient id="paperWater" x2="0" y2="1"><stop stop-color="#99c6b5"/><stop offset="1" stop-color="#6596a0"/></linearGradient><filter id="paperGrain"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter></defs><rect width="480" height="168" fill="url(#paperSky)"/>'+part+'<rect width="480" height="168" filter="url(#paperGrain)" opacity=".10" pointer-events="none"/></svg></div>';
@@ -65,14 +65,14 @@ function curriculumView(a){
  const selection=r.free&&!experiment&&nurseryPick>=0&&!Number.isFinite(r.cards[nurseryPick]?.[2])?r.cards[nurseryPick]:null;
  const pic=bookCover(a.id), hasScene=!!(experiment||r.show?.length||r.canvas||selection);
  const playsound=sound?'<button class="book-demo" data-action="nur-demo" type="button" '+(nurseryDemo?'disabled':'')+'>'+bookSpeakerSvg+'<span>'+esc(nurseryDemo?'듣는 중':nurseryHeard?'다시 들어요':BOOK_COPY.demo)+'</span></button>':'';
- const order=r.goal?'<div class="nur-order" aria-label="순서 놀이 진행">'+r.goal.map((_,i)=>'<span class="'+(nurseryTrade[i]!==undefined?'filled':'')+'">'+(nurseryTrade[i]===undefined?'<i></i>':symbol(r.cards[nurseryTrade[i]][1]))+'</span>').join('')+'</div>':'';
+ const order=r.goal?'<div class="nur-order" aria-label="순서 놀이 진행">'+r.goal.map((_,i)=>'<span class="'+(nurseryTrade[i]!==undefined?'filled':'')+'">'+(nurseryTrade[i]===undefined?'<i></i>':symbol(r.cards[nurseryTrade[i]][1],r.cards[nurseryTrade[i]][0]))+'</span>').join('')+'</div>':'';
  const stage=experiment?experimentScene(a,nurseryPick):a.id==='nature-shadow'?experimentScene(a,1):r.canvas?nurseryPaint(a,r):r.show?.length?'<div class="book-clue">'+nurseryFigures(r.show)+'</div>':'';
- const reaction=selection?'<div class="book-response" aria-hidden="true">'+symbol(selection[1])+'</div>':'';
+ const reaction=selection?'<div class="book-response" aria-hidden="true">'+symbol(selection[1],selection[0])+'</div>':'';
  const choices=r.cards.map(([label,shape,value],i)=>{
   const picked=nurseryPick===i||nurseryFlash===i;
   const painted=r.canvas&&typeof value==='string'&&/^#[\da-f]{6}$/i.test(value);
   const tone=Number.isFinite(value);
-  const pic=painted?'<span class="nur-swatch" style="--swatch:'+value+'"></span>':tone?'<span class="book-bell tier-'+i+'"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 61q8-4 8-18V36a16 16 0 1 1 32 0v7q0 14 8 18v5H24Zm18 10a6 6 0 0 0 12 0" fill="currentColor"/><path d="M40 42q0-9 5-12" stroke="white" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span>':symbol(shape);
+  const pic=painted?'<span class="nur-swatch" style="--swatch:'+value+'"></span>':tone?'<span class="book-bell tier-'+i+'"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 61q8-4 8-18V36a16 16 0 1 1 32 0v7q0 14 8 18v5H24Zm18 10a6 6 0 0 0 12 0" fill="currentColor"/><path d="M40 42q0-9 5-12" stroke="white" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span>':symbol(shape,label);
   const visited=experiment&&nurseryVisited.has(i)||r.goal&&r.memory===false&&nurseryTrade.includes(i);
   const locked=nurseryDemo||memory&&!nurseryHeard||nurserySolved&&!r.free&&!r.canvas||r.goal&&r.memory===false&&nurseryTrade.includes(i);
   return '<button type="button" aria-label="'+esc(label)+'" class="book-choice'+(picked?' picked':'')+(nurseryWrong===i?' try-again':'')+(visited?' visited':'')+'" data-action="nur-option" data-id="'+i+'" aria-pressed="'+picked+'" '+(locked?'disabled':'')+'><span class="book-choice-art">'+pic+'</span><span class="book-choice-label">'+esc(label)+'</span>'+(visited?'<span class="book-choice-mark">'+bookTick+'</span>':'')+'</button>';
