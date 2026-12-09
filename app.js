@@ -19,7 +19,7 @@ const mode=()=>page==='detail'?getCurrent()?.kind:page;
 const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){
  const isVoice=mode()==='voice';
- const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets trace-picture-options" aria-label="따라 쓸 낱말 고르기">'+[['나무','tree'],['바다','wave'],['사과','apple'],['하늘','sky']].map(([w,pic])=>'<button type="button" class="quiet trace-picture-choice" aria-pressed="'+(word===w)+'" data-action="choose" data-id="'+w+'">'+paperSvg(pic)+'<span>'+w+'</span></button>').join('')+'</div>';
+ const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets trace-picture-options" aria-label="따라 쓸 낱말 고르기">'+[['나무','tree'],['바다','wave'],['사과','apple'],['하늘','sky']].map(([w,pic])=>'<button type="button" class="quiet trace-picture-choice" aria-pressed="'+(word===w)+'" data-action="choose" data-id="'+w+'">'+(objectPicture(pic)||paperSvg(pic))+'<span>'+w+'</span></button>').join('')+'</div>';
  return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
 }
 function say(){
@@ -48,7 +48,7 @@ function missionForm(m={}){return '<form data-form="mission" data-id="'+esc(m.id
 function cardForm(c={}){return '<form data-form="card" data-id="'+esc(c.id??'')+'">'+fld('카드 이름','<input name="title" required maxlength="50" value="'+esc(c.title)+'">')+fld('순서 (한 줄에 한 단계)','<textarea name="steps" required maxlength="900">'+esc(c.steps?.join('\n'))+'</textarea>')+'<div class="buttons"><button type="submit">저장</button>'+(c.id&&model.cards.length>1?b('이 카드 삭제','delete-card',c.id,'quiet'):'')+'</div></form>'}
 function parent(){
  const pending=[];for(const [d,row] of Object.entries(model.days).sort(([a],[b])=>b.localeCompare(a)))for(const [id,s] of Object.entries(row))if(s==='pending'){const m=byId(id);if(m)pending.push('<div class="mission"><strong>'+esc(m.title)+'</strong><small>'+d+'</small><div class="buttons">'+b('확인하고 스티커 주기','approve',d+':'+id,'primary')+b('되돌리기','undo',d+':'+id,'quiet')+'</div></div>')}
- return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid">'+catalogSetup()+'<section class="panel vstack"><h2>완료 확인</h2>'+(pending.join('')||'<p class="muted">확인할 미션이 없어요.</p>')+'</section>'+stickerSettings()+'<div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
+ return '<section class="hero"><div><div class="eyebrow">우리 집 설정</div><h1>보호자 모드</h1><p>완료를 확인하고, 우리 집에 맞게 내용을 바꿔요.</p></div></section><div class="parent-grid"><section class="panel vstack quick-review" aria-labelledby="pendingTitle"><h2 id="pendingTitle" tabindex="-1">스티커 확인 '+pending.length+'건</h2>'+(pending.join('')||'<p class="muted">확인할 활동이 없어요.</p>')+'</section>'+catalogSetup()+stickerSettings()+'<div class="layout"><section class="panel"><h2>우리 집 습관 추가</h2><p class="small muted">직접 추가한 습관은 ‘하루 생활’에 표시됩니다. 기본 활동의 노출과 보상은 위에서 설정합니다.</p>'+model.missions.filter(m=>!baseIds.has(m.id)).map(m=>'<details><summary>'+esc(m.title)+'</summary>'+missionForm(m)+'</details>').join('')+'<details><summary>새 습관 추가</summary>'+missionForm()+'</details></section><section class="panel"><h2>우리 집 카드 추가</h2>'+model.cards.filter(c=>!baseIds.has(c.id)).map(c=>'<details><summary>'+esc(c.title)+'</summary>'+cardForm(c)+'</details>').join('')+'<details><summary>새 카드 만들기</summary>'+cardForm()+'</details></section></div><section class="panel"><h2>기록 백업</h2><p class="muted small">이 기기에서만 보관돼요. 기기 변경 전 파일로 내보내 주세요.</p><div class="buttons">'+b('파일로 저장','export')+b('백업 불러오기','import')+'<input id="backup" type="file" accept=".json,application/json" hidden></div></section>'+parentSources()+'</div>'
 }
 function traceInit(){
  const canvas=view.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -81,10 +81,17 @@ function validate(s){
  if(!s||s.v!==1||!int(s.goal,1,40)||!int(s.spent,0,100000)||!txt(s.reward,70)||!list(s.missions,m=>txt(m.title,50)&&txt(m.text,120)&&typeof m.sticker==='boolean')||!list(s.cards,c=>txt(c.title,50)&&Array.isArray(c.steps)&&c.steps.length>0&&c.steps.length<=12&&c.steps.every(x=>txt(x,900)))||!s.days||Array.isArray(s.days)||typeof s.days!=='object')throw Error('bad backup');
  for(const [d,row] of Object.entries(s.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!row||Array.isArray(row)||typeof row!=='object')throw Error('bad history');for(const [id,st] of Object.entries(row))if(!code(id)||!['done','pending','sticker'].includes(st))throw Error('bad record')}
  const clean={};
- if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker}
+ if(s.catalog&&typeof s.catalog==='object'&&!Array.isArray(s.catalog))for(const [id,v] of Object.entries(s.catalog)){if(!code(id)||!v||typeof v!=='object')continue;clean[id]={};if(typeof v.show==='boolean')clean[id].show=v.show;if(typeof v.sticker==='boolean')clean[id].sticker=v.sticker;if(v.pin===true&&v.show!==false&&Object.values(clean).filter(p=>p.pin===true).length<3)clean[id].pin=true}
  s.catalog=clean;return s;
 }
-function go(p){sceneNavigationStop();nurseryCancel();stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0)}
+let usingKeyboard=false;
+document.addEventListener('keydown',e=>{if(['Tab','Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))usingKeyboard=true});
+document.addEventListener('pointerdown',()=>{usingKeyboard=false},{passive:true});
+function focusViewHeading(){
+ if(!usingKeyboard||!view.querySelector)return;
+ const h=view.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+}
+function go(p){sceneNavigationStop();nurseryCancel();stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0);focusViewHeading()}
 $('#backGroup').onclick=()=>go('group');
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
 $('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');
@@ -97,7 +104,7 @@ view.addEventListener('click',e=>{
  if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
  if(a==='wipe'){traceInit();return}
  if(page!=='parent')return;
- if(a==='approve'||a==='undo'){const [d,k]=id.split(':');const row=model.days[d];if(row?.[k]==='pending'){if(a==='approve')row[k]='sticker';else delete row[k];save(a==='approve'?'스티커 1장을 붙였어요.':'확인 요청을 취소했어요.')}return}
+ if(a==='approve'||a==='undo'){const [d,k]=id.split(':');const row=model.days[d];if(row?.[k]==='pending'){if(a==='approve')row[k]='sticker';else delete row[k];save(a==='approve'?'스티커 1장을 붙였어요.':'확인 요청을 취소했어요.');if(usingKeyboard)($('[data-action="approve"]')||$('#pendingTitle'))?.focus({preventScroll:true})}return}
  if(a==='redeem'&&bank()>=model.goal&&confirm('“'+model.reward+'”에 스티커 '+model.goal+'장을 사용할까요? 모아둔 그림 스티커 기록은 남아요.')){model.spent+=model.goal;save('보상을 사용했어요.')}
  if(a==='delete-mission'||a==='delete-card'){const key=a==='delete-mission'?'missions':'cards';if(model[key].length>1&&confirm('이 항목을 지울까요? 이미 받은 스티커는 유지돼요.')){model[key]=model[key].filter(x=>x.id!==id);if(key==='missions')for(const row of Object.values(model.days))if(row[id]==='pending')delete row[id];save('항목을 지웠어요.')}}
  if(a==='export'){const f=new Blob([JSON.stringify(model,null,2)],{type:'application/json'}),u=URL.createObjectURL(f),link=document.createElement('a');link.href=u;link.download='하루한잎-'+day()+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}

@@ -17,9 +17,17 @@ function chip(s){return pill(s)}
 function startPanel(title,sub,label='오늘은'){return '<section class="hero section-hero"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></section>'}
 const HOME_SECTIONS=[
  {id:'life',label:'생활',note:'씻고, 챙기고, 정리해요',hero:'wash',groups:['habits']},
- {id:'learn',label:'놀이',note:'세고, 듣고, 그려요',hero:'shape',groups:['math','words','feelings','play','arts','nature','english']},
+ {id:'learn',label:'놀이',note:'세고, 듣고, 그려요',hero:'shape',groups:['math','words','english','feelings','play','arts','nature']},
  {id:'safe',label:'안전 약속',note:'밖에 나가기 전 살펴봐요',hero:'pool-cover',groups:['safety']}
 ];
+const HOME_PIN_MAX=3;
+const homePinned=(all=items())=>all.filter(a=>isOn(a)&&pref(a.id).pin===true).slice(0,HOME_PIN_MAX);
+function quickPlay(active){
+ const pins=homePinned(active);
+ const plan=pins.length?pins:['wash','give','nature-float'].map(k=>active.find(a=>a.id===k)).filter(Boolean).slice(0,1);
+ if(!plan.length)return '';
+ return '<section class="quick-play" aria-labelledby="quick-play-title"><h2 id="quick-play-title">'+(pins.length?'우리 집 바로가기':'처음이라면')+'</h2><div class="quick-play-grid">'+plan.map(a=>'<button type="button" class="quick-play-tile" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작">'+(COVER[a.id]?picture(COVER[a.id]):art('leaf'))+'<span>'+esc(bookTitle(a))+'</span><i aria-hidden="true">▶</i></button>').join('')+'</div></section>';
+}
 function catalogHome(){
  const all=items(), active=all.filter(isOn);
  const sections=HOME_SECTIONS.map(({groups,...s})=>({...s,groups:groups.map(gi).filter(Boolean),count:active.filter(a=>groups.includes(a.group)).length}));
@@ -29,7 +37,7 @@ function catalogHome(){
   return '<section id="home-'+s.id+'" class="home-shelf home-'+s.id+'" aria-labelledby="home-title-'+s.id+'"><header class="home-shelf-head"><div><h2 id="home-title-'+s.id+'" tabindex="-1">'+esc(s.label)+'</h2><p>'+esc(s.note)+'</p></div>'+chip(s.count+'개 활동')+'</header>'+
   (groups.length?'<div class="home-group-grid'+(groups.length===1?' home-single':'')+'">'+groups.map(({g,count})=>'<button class="home-group tone-'+g.tone+'" data-action="group" data-id="'+g.id+'">'+picture(COVER[g.id])+'<span class="home-group-copy"><strong>'+esc(g.name)+'</strong><small>'+esc(g.sub)+'</small></span><span class="home-count">'+count+'개</span></button>').join('')+'</div>':'<p class="home-empty">지금 보이는 활동이 없어요.</p>')+'</section>';
  }).join('');
- return '<section class="home-intro" aria-labelledby="home-heading"><div><h1 id="home-heading">오늘, 뭐 해볼까?</h1><p>우리 집 활동 '+active.length+'개'+(all.length>active.length?' · 보호자 모드에서 더 보기':'')+'</p></div>'+bookCover('book-home')+'</section><div class="home-shortcuts" aria-label="활동 분류 바로 가기">'+shortcuts+'</div>'+shelves+albumButton();
+ return '<section class="home-intro" aria-labelledby="home-heading"><div><h1 id="home-heading">오늘, 뭐 해볼까?</h1><p>우리 집 활동 '+active.length+'개'+(all.length>active.length?' · 보호자 모드에서 더 보기':'')+'</p></div>'+bookCover('book-home')+'</section><div class="home-shortcuts" aria-label="활동 분류 바로 가기">'+shortcuts+'</div>'+quickPlay(active)+albumButton()+shelves;
 }
 function listView(){
  const g=gi(chosenGroup);if(!g)return catalogHome();
@@ -66,7 +74,7 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
- if(a?.group==='english'&&nurseryAt===0){const r=nurseryCurrent(a);if(r&&!r.free){readLine(englishVisualPrompt(a,r),false,()=>readLine(r.say));return}}
+ if(a?.group==='english'&&englishIsStudy(a,nurseryCurrent(a))){readLine(EN_CUE.kind);return}
  if(a)readLine(a.kind==='curriculum'?(bookCue(a,nurseryCurrent(a),nurseryAt)||soundText[7]):isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
 function detailView(){
@@ -105,7 +113,7 @@ function answers(r){
  }).join('')+'</div>';
 }
 const choiceWordArt={
- butterfly:()=>paperSvg('butterfly'),apple:()=>paperSvg('apple'),
+ butterfly:()=>objectPicture('butterfly'),apple:()=>objectPicture('apple'),
  grapes:()=>'<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><ellipse cx="48" cy="81" rx="28" ry="5" fill="#7d6b5426"/><path d="M46 30q0-14 13-19" stroke="#82624e" fill="none" stroke-width="3.5" stroke-linecap="round"/><path d="M46 27Q32 8 19 18q3 17 27 9Z" fill="#879d64"/><g fill="#a27d9f" stroke="#876580" stroke-width="1.5"><circle cx="35" cy="36" r="9"/><circle cx="53" cy="36" r="9"/><circle cx="66" cy="48" r="9"/><circle cx="28" cy="50" r="9"/><circle cx="45" cy="52" r="9"/><circle cx="38" cy="65" r="9"/><circle cx="55" cy="66" r="9"/><circle cx="46" cy="76" r="8"/></g><path d="m31 33 3-2m15 1 3-2m8 15 3-2m-23 6 3-2" fill="none" stroke="#d5b7c3" stroke-width="2.4" stroke-linecap="round"/></svg>',
  wind:()=>'<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><path d="M14 37h48c13 0 14-16 3-18-6-1-10 2-10 7M10 48h67c14 0 15 17 3 18-5 0-9-2-10-6M16 58h31" stroke="#78a2a1" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M31 72q17-7 28 2-14 15-28-2Z" fill="#90a66d"/><path d="m34 73 18 4" stroke="#597a58" stroke-width="2" stroke-linecap="round"/></svg>'
 };
@@ -223,11 +231,11 @@ function parentPreview(a){
 function catalogRows(){
  const g=gi(parentGroup)||GROUPS[0], totals=items().filter(a=>a.group===g.id), n=totals.filter(isOn).length;
  const query=libraryFilter.trim().toLocaleLowerCase('ko'), matches=totals.filter(a=>[a.title,bookTitle(a),a.intro,curriculumAreas[a.group],a.topic||curriculumTopics[a.group]].some(x=>String(x??'').toLocaleLowerCase('ko').includes(query)));
- return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(bookTitle(a))+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
+ return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(bookTitle(a))+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label><label class="parent-pin" title="아이 첫 화면에 바로가기 추가"><input type="checkbox" data-pref="pin" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 홈에 고정" '+(isOn(a)&&pref(a.id).pin?'checked':'')+' '+(isOn(a)?'':'disabled')+'> 홈에 고정</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
 }
 function catalogSetup(){
  const g=gi(parentGroup)||GROUPS[0], all=items();
- return '<section class="panel admin-catalog"><div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 눌러 화면을 미리 보세요. 활동을 숨겨도 기록은 남아요.</p></div>'+chip(all.filter(isOn).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 12개만 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
+ return '<section class="panel admin-catalog"><div class="topline"><div><h2>아이 화면에 보일 활동</h2><p class="muted small">그림을 누르면 화면을 미리 볼 수 있어요. 홈에 고정해도 나머지 활동은 그대로예요.</p><p id="pinCount" class="muted small">홈 바로가기 '+homePinned(all).length+' / '+HOME_PIN_MAX+'개</p></div>'+chip(all.filter(isOn).length+' / '+all.length+'개')+'</div><div class="admin-filters"><label class="field">대분류<select id="parentGroup">'+GROUPS.map(q=>'<option value="'+q.id+'"'+(q.id===g.id?' selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label><label class="field">활동 검색<input id="catalogSearch" type="search" placeholder="이 대분류에서 검색" value="'+esc(libraryFilter)+'"></label></div><div class="buttons">'+b('입학 준비 추천 켜기','preset','','quiet')+b('모든 활동 표시','all-on','','quiet')+'</div><div id="catalogList">'+catalogRows()+'</div></section>';
 }
 function catalogInit(){
  const group=$('#parentGroup'), filter=$('#catalogSearch'), list=$('#catalogList');
@@ -246,8 +254,11 @@ function catalogInit(){
  };
  list.onchange=e=>{
   const x=e.target;if(!x.dataset.pref)return;const a=byId(x.dataset.id);if(!a)return;
-  const key=x.dataset.pref;if(key!=='show'&&!(key==='sticker'&&a.group==='habits'))return;
-  prefs()[a.id]={...pref(a.id),[key]:x.checked};
+  const key=x.dataset.pref;if(!['show','pin'].includes(key)&&!(key==='sticker'&&a.group==='habits'))return;
+  if(key==='pin'&&x.checked&&(!isOn(a)||homePinned().length>=HOME_PIN_MAX&&!pref(a.id).pin)){x.checked=false;announce('홈에는 활동을 3개까지 고정할 수 있어요. 하나를 빼고 다시 골라 주세요.');return}
+  prefs()[a.id]={...pref(a.id),[key]:x.checked,...(key==='show'&&!x.checked?{pin:false}:{})};
+  if(key==='show'){const p=x.closest('.settings-row')?.querySelector('[data-pref="pin"]');if(p){p.disabled=!x.checked;p.checked=!!pref(a.id).pin&&x.checked}}
+  const pinCount=$('#pinCount');if(pinCount)pinCount.textContent='홈 바로가기 '+homePinned().length+' / '+HOME_PIN_MAX+'개';
   try{localStorage.setItem('haru-leaf-book-v1',JSON.stringify(model));announce('아이 화면에 반영했습니다.')}catch{announce('저장에 실패했습니다.')}
   const all=items(), g=gi(parentGroup)||GROUPS[0], totals=all.filter(a=>a.group===g.id);
   const n=list.querySelector('.admin-catalog-count');
@@ -299,9 +310,9 @@ function onJourney(action,id){
   completeActivity(a);return true
  }
  if(page==='parent'&&(action==='preset'||action==='all-on')){
-  if(!confirm(action==='preset'?'아이 화면에 입학 준비 추천 활동 12개만 보이도록 바꿀까요? 기록은 유지됩니다.':'모든 활동을 다시 표시할까요?'))return true;
+  if(!confirm(action==='preset'?'입학 준비 추천 12개와 홈에 고정한 활동만 보이게 바꿀까요? 기록은 유지됩니다.':'모든 활동을 다시 표시할까요?'))return true;
   const starterSet=new Set(['tidy','brush','wash','count','story','leaf-listen-find','emotion','help','cross','mirror','art-sky-ink','nature-float']);
-  for(const a of items())prefs()[a.id]={...pref(a.id),show:action==='all-on'||starterSet.has(a.id)};
+  for(const a of items())prefs()[a.id]={...pref(a.id),show:action==='all-on'||starterSet.has(a.id)||pref(a.id).pin===true};
   save('아이 화면에 반영했습니다.');return true;
  }
  return false

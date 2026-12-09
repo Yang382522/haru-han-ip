@@ -159,7 +159,7 @@ function replayCount(a){if(!replayPools[a.id])return 0;return new Set(replayPool
 function replayLineList(){return [...new Set([...Object.values(replayVoice),...replayOrderVoice.slice(1),'들은 말을 한 번 더 들어 봐요.','그림을 찾았어요!','이야기를 먼저 한 일부터 다시 들어봐요.','그림이 이야기 순서로 모였어요.','상자와 토끼가 있는 자리를 살펴봐요.','상자와 토끼의 자리를 찾았어요.',...Object.values(nuriPools).flat(2).map(r=>r.say)])]}
 function replayToken(key){
  const item=replayTokens.find(x=>x[0]===key);
- return !item||key==='apple'?apple:paperSvg({tangerine:'orange'}[key]||key);
+ return item?paperChoice(item[2],item[1])||apple:apple;
 }
 function replayApple(key){
  const t={gold:['#d7ac46','#efd077','#b98727'],green:['#7c9b55','#abbb67','#577c4b']}[key];

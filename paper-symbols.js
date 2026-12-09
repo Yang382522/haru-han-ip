@@ -39,7 +39,7 @@ const PAPER_SCENE={
 };
 function paperSvg(key){return '<svg class="paper-token" viewBox="0 0 96 92" aria-hidden="true"><ellipse cx="48" cy="79" rx="29" ry="5" fill="#7d6b5426"/><g stroke-linejoin="round">'+PAPER_PATHS[key]+'</g></svg>'}
 function paperChoice(s,label){
- const key=PAPER_LABEL_OVERRIDES[label]||PAPER_MAP[s];if(key)return paperSvg(key);
+ const key=PAPER_LABEL_OVERRIDES[label]||PAPER_MAP[s];if(key)return objectPicture(key)||paperSvg(key);
  const scene=PAPER_SCENE[s];if(scene)return bookCover(scene)||picture(scene);
  return '';
 }
@@ -107,3 +107,14 @@ Object.assign(PAPER_PATHS,{
 });
 Object.assign(PAPER_MAP,{'🍽️':'plate','👟':'shoe','🧤':'glove','🏃':'tracks'});
 const PAPER_LABEL_OVERRIDES={'쌍안경':'binocular','책 고르기':'bookstack','덮은 책':'bookclosed','가방 열기':'bagopen','책 넣기':'bookinbag','물 따르기':'pour','한 모금 마시기':'cup','양말 서랍':'drawer'};
+const OBJECT_ATLASES=[
+ ['rabbit','duck','cat','bear','turtle','butterfly','elephant','giraffe','bird'],
+ ['apple','banana','pear','orange','strawberry','lemon','cup','book','bag']
+];
+const OBJECT_SPOTS=Object.fromEntries(OBJECT_ATLASES.flatMap((set,s)=>set.map((key,i)=>[key,[s,i%3,Math.floor(i/3)]])));
+function objectPicture(key){
+ const spot=OBJECT_SPOTS[key];if(!spot)return '';
+ const [s,x,y]=spot;
+ return '<span class="paper-object" style="--paper-x:'+x+';--paper-y:'+y+'" aria-hidden="true"><img src="./atlas-objects-'+s+'.webp" alt="" draggable="false" decoding="async"></span>';
+}
+Object.assign(PAPER_MAP,{'🐦':'bird'});

@@ -59,3 +59,19 @@ const englishVisualPrompt=(a,r)=>r.free?r.say:a.id==='english-moves'?EN_CUE.move
 function englishLines(){
  return [...new Set([...Object.values(EN_CUE),...Object.values(EN_BANK).flat().flatMap(x=>x.slice(2)),...ENGLISH_ACTIVITIES.flatMap(a=>a.rounds.flatMap(r=>[r.say,r.win,...(r.effects||[])]))].filter(Boolean))];
 }
+/* A rehearsal before the quiz and a no-score recovery cue. */
+let englishStudy=false,englishStudyPick=-1,englishMisses=0;
+function resetEnglishRound(n){englishStudy=n===0;englishStudyPick=-1;englishMisses=0;}
+function englishPhrase(a,card){return EN_BANK[a.id]?.find(e=>e[0]===card?.[0])?.[3]||''}
+function englishIsStudy(a,r){return !!(a?.group==='english'&&r&&!r.free&&englishStudy);}
+function englishStudyView(a,r){
+ const current=r.cards[englishStudyPick],phrase=englishPhrase(a,current);
+ return '<section class="book-play book-tone-english book-tutor"><header class="book-play-head"><div class="book-page-icon">'+bookCover(a.id)+'</div><h1>'+esc(bookTitle(a))+'</h1>'+bookProgress(nurseryAt,a.rounds.length)+bookListen('안내 다시 듣기')+'</header><div class="book-page"><h2 class="book-cue">먼저 그림을 눌러 들어요</h2><div class="book-choices">'+r.cards.map(([label,shape],i)=>'<button class="book-choice'+(englishStudyPick===i?' picked':'')+'" data-action="nur-en-sample" data-id="'+i+'" type="button" aria-label="'+esc(label)+' 소리 듣기" aria-pressed="'+(englishStudyPick===i)+'"><span class="book-choice-art">'+symbol(shape,label)+'</span><span class="book-choice-label">'+esc(label)+'</span></button>').join('')+'</div><div class="book-foot"><p class="book-note" role="status">'+(phrase?'<span lang="en" class="english-echo">'+esc(phrase)+'</span>':'')+'</p><div class="book-actions">'+b(phrase?'이제 맞혀요':'바로 맞혀요','nur-en-quiz','','primary')+'</div></div></div></section>';
+}
+function englishPlayAction(a,r,action,id){
+ if(a.group!=='english'||!r||r.free||!action.startsWith('nur-en-'))return false;
+ if(action==='nur-en-quiz'){englishStudy=false;englishStudyPick=-1;nurseryPick=-1;nurseryWrong=-1;nurseryResult='';draw();readLine(r.say);nurseryFocus('[data-action="narrate"]');return true}
+ if(action==='nur-en-study'&&!nurserySolved){englishStudy=true;englishStudyPick=-1;nurseryPick=-1;nurseryWrong=-1;draw();readLine(EN_CUE.kind);nurseryFocus('[data-action="nur-en-sample"]');return true}
+ if(action==='nur-en-sample'&&englishStudy){const i=Number(id), card=r.cards[i];if(!card)return true;englishStudyPick=i;draw();readLine(englishPhrase(a,card),true);nurseryFocus('[data-action="nur-en-sample"][data-id="'+i+'"]');return true}
+ return true;
+}

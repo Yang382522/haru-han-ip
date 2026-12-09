@@ -44,7 +44,7 @@ const ART_EXPANSION=[
   {say:'이번에는 종이 세 번 울려요. 불빛도 같이 보고 메아리를 내 봐요.',cards:[['낮은 종','●',330],['높은 종','◆',523]],goal:[0,0,1],hint:'낮은 종이 두 번 울린 다음 높은 종이 울렸어요.',win:'낮게, 낮게, 높게. 세 음으로 리듬을 만들었어요.'}
  ]},
  {id:'art-picture-stage',title:'그림 무대의 주인공',intro:'소리와 그림을 골라 짧은 극놀이의 시작을 만들어요.',photo:leafArtsStage,topic:'창의적으로 표현하기',level:2,rounds:[
-  {say:'무대 불이 켜졌어요. 누가 먼저 나오면 좋을까요? 고르고 그 친구처럼 소리 내 봐요.',show:[['그림 무대',leafArtsStage]],free:true,cards:[['나뭇가지의 새',leafArtsBird,659],['연못의 개구리','🐸',220]],win:'목소리를 바꾸니 내가 이야기 속 주인공이 됐어요.'},
+  {say:'무대 불이 켜졌어요. 누가 먼저 나오면 좋을까요? 고르고 그 친구처럼 소리 내 봐요.',show:[['그림 무대',leafArtsStage]],free:true,cards:[['나뭇가지의 새','🐦',659],['연못의 개구리','🐸',220]],win:'목소리를 바꾸니 내가 이야기 속 주인공이 됐어요.'},
   {say:'이번 장면에는 날씨도 나와요. 비 소리를 낼까요, 바람 소리를 낼까요?',free:true,cards:[['비가 내려요',leafArtsRain],['바람이 불어요',leafArtsBreeze]],win:'톡톡 빗방울도, 후우 바람도 이야기의 소리가 될 수 있어요.'}
  ]},
  {id:'art-moving-music',title:'소리 따라 몸짓',intro:'서로 다른 느낌의 소리에 어울리는 자세를 골라 따라 해요.',photo:'pose-wings',topic:'창의적으로 표현하기',level:1,rounds:[

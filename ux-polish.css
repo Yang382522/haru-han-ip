@@ -1,0 +1,25 @@
+.quick-play{margin:0 0 12px}.quick-play h2{font-size:1.09rem;margin:0 0 7px}
+.quick-play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}
+.quick-play-tile{display:grid;grid-template-columns:53px minmax(0,1fr) 22px;align-items:center;gap:9px;min-height:63px;padding:6px 10px 6px 6px;text-align:left;background:#e6ecda;border:1px solid #c9d5bd;border-radius:15px;color:#254736;box-shadow:0 3px 0 #d5dfc8;word-break:keep-all}
+.quick-play-tile>img,.quick-play-tile>.book-img,.quick-play-tile>.tile-icon{width:53px;height:49px;aspect-ratio:1;border-radius:9px;object-fit:cover;display:block}
+.quick-play-tile i{color:#4f7654;font-size:.85rem;font-style:normal}
+.quick-play+.album-peek{margin:0 0 18px;min-height:61px}
+.quick-review{background:#f4f1e2;margin-bottom:3px}.quick-review h2{font-size:1.18rem}
+h1[tabindex="-1"]:focus-visible,#pendingTitle:focus-visible{outline:2px solid #47775b;outline-offset:4px;border-radius:3px}
+.admin-activity .toggles label{min-height:44px;align-items:center}
+#pinCount{margin-top:5px;font-weight:720}
+.book-listen{min-width:44px;min-height:44px}
+.book-tutor .book-choice{max-width:215px}
+.book-tutor .book-cue{color:#2c5547}
+.book-choice.coached{outline:3px solid #426d58;outline-offset:3px;background:#eaf1dc}
+.book-transcript summary{min-height:44px;display:flex;align-items:center;justify-content:center;padding:4px}
+.book-transcript summary::before{content:'›';padding-right:7px}
+.book-transcript[open] summary::before{rotate:90deg;padding-right:3px}
+@media(max-width:520px){.quick-play-tile{min-height:57px}.quick-play-tile>.book-img{height:45px}.quick-play+.album-peek{min-height:55px}.book-voice .book-listen{width:44px;height:44px}}
+.paper-object{position:relative;display:inline-block;isolation:isolate;overflow:hidden;aspect-ratio:1;width:min(100%,108px);vertical-align:middle;border-radius:10px;background:#f8efd9;pointer-events:none;flex-shrink:0}
+.paper-object>img{position:absolute;inset:0;width:300%!important;height:300%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;transform:translate(calc(var(--paper-x) * -33.333333%),calc(var(--paper-y) * -33.333333%));pointer-events:none}
+.book-choice-art .paper-object{width:auto;height:100%;max-width:100%}.book-response .paper-object{width:min(100%,155px)}
+.choice-word .paper-object{width:clamp(91px,21vw,150px);max-width:100%}.trace-picture-choice .paper-object{width:clamp(33px,8vw,55px)}
+.fruit-token .paper-object,.count-apple .paper-object{width:100%;max-width:66px;border-radius:8px}
+.compare-tray .fruit-token .paper-object{max-width:55px}
+.nur-order .paper-object{max-width:75%;max-height:75%}

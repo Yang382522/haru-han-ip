@@ -20,7 +20,7 @@ function nurseryCancel(){
  nurseryEpoch++;nurseryClocks.forEach(clearTimeout);nurseryClocks=[];nurseryDemo=false;nurseryFlash=-1;
 }
 function nurseryReset(full=false){
- nurseryCancel();if(full){nurseryAt=0;nurseryGallery=[];}nurseryResult='';nurserySolved=false;nurseryTrade=[];nurseryPick=-1;nurseryInk='#bb725e';nurseryStrokes=[];nurseryVisited=new Set();nurseryHeard=false;nurseryWrong=-1;
+ nurseryCancel();if(full){nurseryAt=0;nurseryGallery=[];}nurseryResult='';nurserySolved=false;nurseryTrade=[];nurseryPick=-1;nurseryInk='#bb725e';nurseryStrokes=[];nurseryVisited=new Set();nurseryHeard=false;nurseryWrong=-1;if(typeof resetEnglishRound==='function')resetEnglishRound(nurseryAt);
 }
 function nurseryCurrent(a){return a?.kind==='curriculum'?a.rounds[nurseryAt]:null}
 function nurseryPrompt(a){const r=nurseryCurrent(a);return nurseryResult||r?.say||soundText[7]}
@@ -59,10 +59,11 @@ function nurseryPaint(a,r){
 }
 function curriculumView(a){
  const r=nurseryCurrent(a), name=bookTitle(a);
+ if(a.group==='english'&&englishIsStudy(a,r))return englishStudyView(a,r);
  if(!r)return '<section class="book-done">'+(nurseryGallery.length?'<div class="book-gallery">'+nurseryGallery.map((img,i)=>'<img src="'+img+'" alt="내가 그린 '+(i+1)+'번째 그림">').join('')+'</div>':bookCover(a.id))+'<div><p>놀이를 마쳤어요</p><h1>'+esc(name)+'</h1>'+ready(a)+'<div class="buttons">'+b('한 번 더','nur-restart','','primary')+b('다른 놀이','back-group',a.group,'quiet')+'</div></div></section>';
  const memory=r.goal&&r.memory!==false;
  const sound=!!(memory||r.demo||r.sound), experiment=isExperiment(a,r);
- const selection=r.free&&!experiment&&nurseryPick>=0&&!Number.isFinite(r.cards[nurseryPick]?.[2])?r.cards[nurseryPick]:null;
+ const selection=r.free&&!experiment&&nurseryPick>=0&&!/^[●◆▁▅█✧]$/.test(r.cards[nurseryPick]?.[1])?r.cards[nurseryPick]:null;
  const pic=bookCover(a.id), hasScene=!!(experiment||r.show?.length||r.canvas||selection);
  const playsound=sound?'<button class="book-demo" data-action="nur-demo" type="button" '+(nurseryDemo?'disabled':'')+'>'+bookSpeakerSvg+'<span>'+esc(nurseryDemo?'듣는 중':nurseryHeard?'다시 들어요':BOOK_COPY.demo)+'</span></button>':'';
  const order=r.goal?'<div class="nur-order" aria-label="순서 놀이 진행">'+r.goal.map((_,i)=>'<span class="'+(nurseryTrade[i]!==undefined?'filled':'')+'">'+(nurseryTrade[i]===undefined?'<i></i>':symbol(r.cards[nurseryTrade[i]][1],r.cards[nurseryTrade[i]][0]))+'</span>').join('')+'</div>':'';
@@ -71,15 +72,15 @@ function curriculumView(a){
  const choices=r.cards.map(([label,shape,value],i)=>{
   const picked=nurseryPick===i||nurseryFlash===i;
   const painted=r.canvas&&typeof value==='string'&&/^#[\da-f]{6}$/i.test(value);
-  const tone=Number.isFinite(value);
+  const tone=Number.isFinite(value)&&/^[●◆▁▅█✧]$/.test(shape);
   const pic=painted?'<span class="nur-swatch" style="--swatch:'+value+'"></span>':tone?'<span class="book-bell tier-'+i+'"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 61q8-4 8-18V36a16 16 0 1 1 32 0v7q0 14 8 18v5H24Zm18 10a6 6 0 0 0 12 0" fill="currentColor"/><path d="M40 42q0-9 5-12" stroke="white" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span>':symbol(shape,label);
   const visited=experiment&&nurseryVisited.has(i)||r.goal&&r.memory===false&&nurseryTrade.includes(i);
   const locked=nurseryDemo||memory&&!nurseryHeard||nurserySolved&&!r.free&&!r.canvas||r.goal&&r.memory===false&&nurseryTrade.includes(i);
-  return '<button type="button" aria-label="'+esc(label)+'" class="book-choice'+(picked?' picked':'')+(nurseryWrong===i?' try-again':'')+(visited?' visited':'')+'" data-action="nur-option" data-id="'+i+'" aria-pressed="'+picked+'" '+(locked?'disabled':'')+'><span class="book-choice-art">'+pic+'</span><span class="book-choice-label">'+esc(label)+'</span>'+(visited?'<span class="book-choice-mark">'+bookTick+'</span>':'')+'</button>';
+  return '<button type="button" aria-label="'+esc(label)+'" class="book-choice'+(picked?' picked':'')+(nurseryWrong===i?' try-again':'')+(visited?' visited':'')+(a.group==='english'&&!r.free&&englishMisses>=2&&!nurserySolved&&i===r.answer?' coached':'')+'" data-action="nur-option" data-id="'+i+'" aria-pressed="'+picked+'" '+(locked?'disabled':'')+'><span class="book-choice-art">'+pic+'</span><span class="book-choice-label">'+esc(label)+'</span>'+(visited?'<span class="book-choice-mark">'+bookTick+'</span>':'')+'</button>';
  }).join('');
  const canNext=!!(nurserySolved||r.free&&(experiment?nurseryVisited.size===r.cards.length:nurseryPick>=0)||r.canvas&&nurseryStrokes.length);
  const note=nurseryResult||(experiment?(nurseryVisited.size<r.cards.length?BOOK_COPY.both:BOOK_COPY.done):memory&&nurseryHeard?BOOK_COPY.turn:'');
- return '<section class="book-play book-tone-'+a.group+(r.canvas?' book-paint-play':'')+'"><header class="book-play-head"><div class="book-page-icon">'+pic+'</div><h1>'+esc(name)+'</h1>'+bookProgress(nurseryAt,a.rounds.length)+bookListen(a.group==='english'?'영어 다시 듣기':undefined)+'</header><div class="book-page"><h2 class="book-cue">'+esc(bookCaption(a,r,nurseryAt))+'</h2>'+(['leaf-story-order','leaf-listen-find'].includes(a.id)&&r.key?'<details class="book-transcript"><summary>들은 말 보기</summary><p>'+esc(r.say)+'</p></details>':'')+((hasScene||a.id==='nature-shadow')?stage+reaction:'')+(sound?'<div class="book-demo-wrap">'+playsound+'</div>':'')+order+'<div class="book-choices '+(r.canvas?'book-palette':'')+'">'+choices+'</div><div class="book-foot"><p class="book-note" role="status">'+(a.group==='english'&&nurseryResult&&(/[A-Za-z]/).test(nurseryResult)?'<span lang="en" class="english-echo">'+esc(note)+'</span>'+(nurserySolved&&r.meaning?'<small class="english-meaning">'+esc(r.meaning)+'</small>':''):esc(note))+'</p><div class="book-actions">'+(r.goal&&nurseryTrade.length&&!nurserySolved?b('다시 놓기','nur-undo','','quiet'):'')+(r.canvas?b('한 획 지우기','nur-clear','','quiet',!nurseryStrokes.length):'')+bookNext(nurseryAt+1===a.rounds.length?BOOK_COPY.finish:BOOK_COPY.next,canNext)+'</div></div></div></section>';
+ return '<section class="book-play book-tone-'+a.group+(r.canvas?' book-paint-play':'')+'"><header class="book-play-head"><div class="book-page-icon">'+pic+'</div><h1>'+esc(name)+'</h1>'+bookProgress(nurseryAt,a.rounds.length)+bookListen(a.group==='english'?'영어 다시 듣기':undefined)+'</header><div class="book-page"><h2 class="book-cue">'+esc(bookCaption(a,r,nurseryAt))+'</h2>'+((['leaf-story-order','leaf-listen-find'].includes(a.id)||a.group==='english'&&!r.free)&&r.key?'<details class="book-transcript"><summary>들은 말 보기</summary><p'+(a.group==='english'?' lang="en"':'')+'>'+esc(r.say)+'</p></details>':'')+((hasScene||a.id==='nature-shadow')?stage+reaction:'')+(sound?'<div class="book-demo-wrap">'+playsound+'</div>':'')+order+'<div class="book-choices '+(r.canvas?'book-palette':'')+'">'+choices+'</div><div class="book-foot"><p class="book-note" role="status">'+(a.group==='english'&&nurseryResult&&(/[A-Za-z]/).test(nurseryResult)?'<span lang="en" class="english-echo">'+esc(note)+'</span>'+(nurserySolved&&r.meaning?'<small class="english-meaning">'+esc(r.meaning)+'</small>':''):esc(note))+'</p><div class="book-actions">'+(a.group==='english'&&!r.free&&!nurserySolved?b('그림 소리 듣기','nur-en-study','','quiet'):'')+(r.goal&&nurseryTrade.length&&!nurserySolved?b('다시 놓기','nur-undo','','quiet'):'')+(r.canvas?b('한 획 지우기','nur-clear','','quiet',!nurseryStrokes.length):'')+bookNext(nurseryAt+1===a.rounds.length?BOOK_COPY.finish:BOOK_COPY.next,canNext)+'</div></div></div></section>';
 }
 function nurseryTone(freq){
  if(!narration)return;
@@ -107,7 +108,8 @@ function nurseryFeedback(msg,read=true){nurseryResult=msg;draw();if(read)readLin
 function curriculumAction(a,action,id){
  if(a?.kind!=='curriculum'||page!=='detail')return false;
  const r=nurseryCurrent(a);
- if(action==='narrate'){readLine(bookCue(a,r,nurseryAt)||soundText[7],true);return true}
+ if(a.group==='english'&&englishPlayAction(a,r,action,id))return true;
+ if(action==='narrate'){readLine(a.group==='english'&&englishIsStudy(a,r)?EN_CUE.kind:bookCue(a,r,nurseryAt)||soundText[7],true);return true}
  if(!action.startsWith('nur-'))return false;
  if(action==='nur-restart'){beginReplay(byId(a.id));nurseryReset(true);draw();travelPrompt();return true}
  if(!r)return true;
@@ -134,7 +136,9 @@ function curriculumAction(a,action,id){
   else{nurseryResult='';draw();nurseryFocus('[data-action="nur-option"]:not(:disabled)')}
   return true;
  }
- nurserySolved=i===r.answer;if(!nurserySolved)nurseryWrong=i;nurseryFeedback(nurserySolved?(r.win||'찾았어요!'):(r.hint||'다시 한 번 살펴봐요.'));return true;
+ nurserySolved=i===r.answer;if(!nurserySolved)nurseryWrong=i;
+ if(a.group==='english'&&!nurserySolved&&++englishMisses>=2){nurseryFeedback('이 그림을 같이 눌러요: '+r.meaning,false);readLine(r.win);nurseryFocus('[data-action="nur-option"][data-id="'+r.answer+'"]');return true}
+ nurseryFeedback(nurserySolved?(r.win||'찾았어요!'):(r.hint||'다시 한 번 살펴봐요.'));return true;
 }
 function curriculumInit(){
  const canvas=$('#nurseryCanvas');if(!canvas)return;
