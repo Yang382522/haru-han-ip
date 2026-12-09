@@ -36,21 +36,32 @@ function catalogHome(){
  const shortcuts=HOME_SECTIONS.map(s=>'<button type="button" class="first-door home-'+s.id+'" data-action="home-section" data-id="'+s.id+'"><span class="first-door-art" aria-hidden="true">'+picture(s.hero)+'</span><span>'+esc(s.label)+'</span></button>').join('');
  return '<section class="first-home" aria-labelledby="home-heading"><h1 id="home-heading">'+'오늘 뭐 해볼까요?'+'</h1>'+hero+'<div class="first-doors" aria-label="활동과 스티커북">'+shortcuts+'<button type="button" class="first-door first-album" data-action="album" aria-label="내 스티커북"><span class="first-door-art" aria-hidden="true">'+stamp()+'</span><span>스티커북</span></button></div></section>';
 }
+const PICKS_PER_PAGE=4;
+let shelfPage=0, activityPage=0;
+function pickPage(cards,index){
+ const pages=Math.max(1,Math.ceil(cards.length/PICKS_PER_PAGE)), at=Math.min(pages-1,Math.max(0,index));
+ const pager=pages===1?'':'<nav class="pick-pager" aria-label="목록 페이지">'+b('‹ 이전','pick-page',at-1,'quiet',at===0)+'<span aria-live="polite" aria-label="'+(at+1)+' / '+pages+' 페이지">'+(at+1)+' / '+pages+'</span>'+b('다음 ›','pick-page',at+1,'quiet',at===pages-1)+'</nav>';
+ return (cards.length?'<div class="pick-grid">'+cards.slice(at*PICKS_PER_PAGE,(at+1)*PICKS_PER_PAGE).join('')+'</div>':'<p class="home-empty">지금 보이는 활동이 없어요.</p>')+pager;
+}
+function pickCard(title, action, id, cover, tone='', badge=''){
+ return '<button type="button" class="pick-card tone-'+tone+'" data-action="'+action+'" data-id="'+esc(id)+'"><span class="pick-art" aria-hidden="true">'+cover+'</span><strong>'+esc(title)+'</strong>'+(badge?'<small>'+esc(badge)+'</small>':'')+'</button>';
+}
 function shelfView(){
  const shelf=HOME_SECTIONS.find(s=>s.id===chosenShelf)||HOME_SECTIONS[1];
  const active=items().filter(isOn), pinned=homePinned(active);
- const pinRow=pinned.length?'<section class="shelf-favorites" aria-labelledby="shelf-favorites-title"><h2 id="shelf-favorites-title">우리 집 바로가기</h2><div class="home-group-grid">'+pinned.map(a=>'<button type="button" class="shelf-door" data-action="activity" data-id="'+esc(a.id)+'" aria-label="'+esc(bookTitle(a))+' 바로 시작"><span class="shelf-door-art">'+homeCover(a)+'</span><strong>'+esc(bookTitle(a))+'</strong></button>').join('')+'</div></section>':'';
  const groups=shelf.groups.map(gi).filter(g=>g&&active.some(a=>a.group===g.id));
- return '<section class="shelf-picker" aria-labelledby="shelf-title"><h1 id="shelf-title">'+esc(shelf.label)+'</h1>'+pinRow+(groups.length?'<div class="home-group-grid">'+groups.map(g=>'<button type="button" class="shelf-door tone-'+g.tone+'" data-action="group" data-id="'+g.id+'"><span class="shelf-door-art">'+picture(COVER[g.id])+'</span><strong>'+esc(g.name)+'</strong></button>').join('')+'</div>':'<p class="home-empty">지금 보이는 활동이 없어요.</p>')+'</section>';
+ const cards=groups.map(g=>pickCard(g.name,'group',g.id,picture(COVER[g.id]),g.tone));
+ if(pinned.length)cards.push(pickCard('우리 집 바로가기','group','favorite',homeCover(pinned[0]),'green'));
+ return '<section class="pick-screen" aria-labelledby="shelf-title"><h1 id="shelf-title">'+esc(shelf.label)+'</h1>'+pickPage(cards,shelfPage)+'</section>';
 }
 function listView(){
- const g=gi(chosenGroup);if(!g)return catalogHome();
- const available=items().filter(a=>a.group===g.id&&isOn(a));
- const home=HOME_SECTIONS.find(s=>s.groups.includes(g.id));
- return '<section class="shelf-banner tone-'+g.tone+'"><div class="list-meta"><span class="eyebrow">'+esc(home?.label||'활동 고르기')+'</span>'+chip(available.length+'개 활동')+'</div><h1>'+esc(g.name)+'</h1><p>'+esc(g.sub)+'</p></section><div class="activity-grid">'+available.map(a=>{
-  const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':isReward(a)?'스티커 1장':a.together?'보호자와 함께':'';
-  return '<button class="activity-card illustrated tone-'+g.tone+'" data-action="activity" data-id="'+esc(a.id)+'">'+(COVER[a.id]?picture(COVER[a.id]):'<div class="motif" aria-hidden="true">'+(a.group==='safety'?'✦':'❧')+'</div>')+'<span class="card-copy"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro)+'</small>'+(badge?chip(badge):replayCount(a)?chip('매번 다른 문제'):'')+'</span></button>'
- }).join('')+'</div>';
+ const g=gi(chosenGroup), pinned=chosenGroup==='favorite';if(!g&&!pinned)return catalogHome();
+ const available=pinned?homePinned():items().filter(a=>a.group===g.id&&isOn(a));
+ const cards=available.map(a=>{
+  const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':'';
+  return pickCard(bookTitle(a),'activity',a.id,homeCover(a),gi(a.group)?.tone||'green',badge);
+ });
+ return '<section class="pick-screen" aria-labelledby="activity-list-title"><h1 id="activity-list-title">'+esc(pinned?'우리 집 바로가기':g.name)+'</h1>'+pickPage(cards,activityPage)+'</section>';
 }
 function getCurrent(){const a=byId(chosenId);return a&&replayActive?.id===a.id?{...a,rounds:replayActive.rounds}:a}
 let quizSelection=-1;
@@ -274,10 +285,19 @@ function onJourney(action,id){
  if(onStudio(action,id,getCurrent()))return true;
  if(action==='narrate'){readLine(voiceLine(getCurrent(),cursor),true);return true}
  if(['previous-step','forward','finish-steps','restart'].includes(action))stopDino();
- if(action==='group'||action==='back-group'){if(gi(id)){chosenGroup=id;go('group')}return true}
+ if(action==='pick-page'&&(page==='group'||page==='shelf')){
+  const index=Number(id);if(!Number.isInteger(index)||index<0)return true;
+  if(page==='group')activityPage=index;else shelfPage=index;
+  draw();window.scrollTo(0,0);focusViewHeading();return true
+ }
+ if(action==='group'||action==='back-group'){
+  if(action==='back-group')go('group');
+  else if(gi(id)||id==='favorite'){chosenGroup=id;activityPage=0;go('group')}
+  return true
+ }
  if(action==='album'){go('album');return true}
  if(action==='activity'){
-  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;chosenGroup=a.group;cursor=0;beginReplay(a);resetRound();resetStudio();nurseryReset(true);go('detail');travelPrompt()}return true
+  const a=byId(id);if(a&&isOn(a)){chosenId=a.id;if(page!=='group'){chosenGroup=a.group;activityPage=Math.max(0,Math.floor(items().filter(q=>q.group===a.group&&isOn(q)).findIndex(q=>q.id===a.id)/PICKS_PER_PAGE))}cursor=0;beginReplay(a);resetRound();resetStudio();nurseryReset(true);go('detail');travelPrompt()}return true
  }
  if(action==='restart'){cursor=0;const a=byId(chosenId);if(a)beginReplay(a);resetRound();draw();travelPrompt();return true}
  if(action==='previous-step'){cursor=Math.max(0,cursor-1);draw();travelPrompt();return true}

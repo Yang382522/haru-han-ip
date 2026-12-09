@@ -1,0 +1,245 @@
+/* A short illustrated picker, rather than a feed of article cards. */
+.pick-screen{width:min(100%,720px);margin-inline:auto;display:grid;gap:clamp(10px,2dvh,19px)}
+.pick-screen h1{margin:0;font-size:clamp(1.5rem,4.8vw,2.45rem);line-height:1.16;letter-spacing:-.055em}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,15px)}
+.pick-card{display:grid;justify-items:center;align-content:center;min-width:0;min-height:74px;gap:5px;text-align:center;border-radius:19px;padding:8px 5px;background:#fffbf3;border:1px solid #e6dbc5;box-shadow:0 3px 0 #e9deca;color:#284231;line-height:1.2;word-break:keep-all}
+.pick-card strong{font-size:clamp(.95rem,2.8vw,1.24rem);overflow-wrap:anywhere}
+.pick-card small{font-size:.76rem;color:#536746}
+.pick-art{display:block;width:clamp(58px,15dvh,118px);max-width:94%;aspect-ratio:1.18;border-radius:10px;background:#f3e9d3;overflow:hidden;position:relative}
+.pick-art> :is(img,.leaf-scene,.book-img,.story-picture){display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.pick-art>.story-image{width:100%;aspect-ratio:1.18}
+.pick-pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;width:min(100%,350px);margin:0 auto;font-variant-numeric:tabular-nums;font-weight:760;color:#4c6253}
+.pick-pager button{min-height:44px;margin:0}
+.pick-pager button:disabled{opacity:.43}
+
+/* In play, use a single toolbar and give the remaining height to the current step. */
+.shell[data-view="detail"]{--play-art:clamp(125px,calc(100dvh - 315px),550px);--choice-art:clamp(45px,calc((100dvh - 440px) * .52),155px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;max-width:1060px;padding-top:max(7px,env(safe-area-inset-top,0px));padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+.shell[data-view="detail"]>header{grid-column:2;grid-row:1;padding:0;margin:0;background:none;box-shadow:none;border:0;min-height:0}
+.shell[data-view="detail"]>header .brand,.shell[data-view="detail"]>#childNav [data-page="menu"]{display:none}
+.shell[data-view="detail"]>#childNav{grid-column:1;grid-row:1;margin:0 0 8px;display:flex;align-items:center}
+.shell[data-view="detail"]>#childNav button,.shell[data-view="detail"] #soundToggle{min-height:44px}
+.shell[data-view="detail"]>#view,.shell[data-view="detail"]>#notice{grid-column:1/-1}
+.shell[data-view="detail"] #notice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.shell[data-view="detail"]>.mode-tabs button{min-height:44px;flex-direction:row;gap:5px}
+.shell[data-view="detail"]>.mode-tabs button svg{width:19px;height:19px}
+.shell[data-view="detail"] #view{width:100%;min-width:0}
+.shell[data-view="detail"] :is(.detail-head,.section-title){margin:0 auto 8px;max-width:780px}
+.shell[data-view="detail"] :is(.detail-head h1,.section-title){font-size:clamp(1.16rem,3.35vw,1.7rem);line-height:1.2;margin-block:0;word-break:keep-all}
+.shell[data-view="detail"] .detail-intro{display:none}
+.shell[data-view="detail"] .supervision{margin:0 auto 6px;max-width:780px}
+.shell[data-view="detail"] :is(.activity-detail,.studio-panel,.finish-panel,.trace-panel){padding:clamp(8px,1.7dvh,17px);margin:0 auto;max-width:780px}
+.shell[data-view="detail"] .lesson-heading{margin:4px 0 7px;gap:6px}
+.shell[data-view="detail"] .lesson-heading h2{font-size:clamp(1.04rem,3.6vw,1.63rem);line-height:1.23;word-break:keep-all}
+.shell[data-view="detail"] .lesson-picture{width:min(100%,calc(var(--play-art) * 1.5));margin:0 auto 5px;min-height:0}
+.shell[data-view="detail"] .lesson-picture>img{max-height:var(--play-art);object-fit:contain}
+.shell[data-view="detail"] .lesson-picture>.story-image{width:min(100%,var(--play-art));margin-inline:auto}
+.shell[data-view="detail"] .lesson-picture>.story-image-wide{width:min(100%,calc(var(--play-art) * 1.5))}
+.shell[data-view="detail"] .lesson-picture>.story-image-landscape{width:min(100%,calc(var(--play-art) * 1.333))}
+.shell[data-view="detail"] .story-canvas{max-width:calc(var(--play-art) * 1.55);margin-inline:auto}
+.shell[data-view="detail"] .story-canvas>img{max-height:var(--play-art);object-fit:fill}
+.shell[data-view="detail"] .echo-card{margin:5px 0;padding:8px;line-height:1.18}
+.shell[data-view="detail"] .buttons{margin-block:5px 0;gap:6px}
+.shell[data-view="detail"] :is(.buttons button,.book-next,.book-actions button){min-height:44px}
+.shell[data-view="detail"] .book-play-head{min-height:0;padding:5px 9px;gap:7px;grid-template-columns:auto minmax(0,1fr) max-content 44px}
+.shell[data-view="detail"] .book-page-icon{width:36px;height:36px;border-radius:10px}
+.shell[data-view="detail"] .book-page{padding:7px 10px;gap:6px}
+.shell[data-view="detail"] .book-cue{margin:0 auto;font-size:clamp(1.11rem,3.7vw,1.85rem);max-width:36ch}
+.shell[data-view="detail"] :is(.book-clue .nur-figures,.book-response){min-height:0}
+.shell[data-view="detail"] :is(.book-clue .book-img,.book-clue .paper-token,.book-response img,.book-response .book-img,.book-response .paper-token){height:clamp(45px,11dvh,112px);width:auto;max-width:100%;object-fit:contain}
+.shell[data-view="detail"] .book-choices{gap:6px}
+.shell[data-view="detail"] .book-choice{flex-basis:0;min-width:0;min-height:56px;padding:5px 3px;gap:4px}
+.shell[data-view="detail"] .book-choice-art{height:var(--choice-art);max-width:100%;width:100%}
+.shell[data-view="detail"] .book-choice-art>.leaf-scene{max-height:100%;width:auto;max-width:100%;object-fit:contain}
+.shell[data-view="detail"] .book-choice-art .paper-object{max-height:100%}
+.shell[data-view="detail"] .book-choice-label{font-size:clamp(.82rem,2vw,1.03rem);overflow-wrap:anywhere}
+.shell[data-view="detail"] .book-foot{min-height:0;padding-top:5px;margin:0;gap:3px 8px}
+.shell[data-view="detail"] .book-note:empty{display:none}
+.shell[data-view="detail"] .book-actions{margin-left:auto}
+.shell[data-view="detail"] .book-transcript summary,.shell[data-view="detail"] .book-family-toggle.quiet{min-height:44px;padding-block:3px}
+.shell[data-view="detail"] .book-family{margin:0}
+.shell[data-view="detail"] .nur-order>span{width:clamp(34px,6.5dvh,55px)}
+.shell[data-view="detail"] .book-demo{min-height:44px}
+.shell[data-view="detail"] .nur-experiment{width:min(100%,clamp(230px,59dvh,610px));margin-inline:auto}
+.shell[data-view="detail"] .nur-paint{height:clamp(105px,calc(100dvh - 465px),350px);min-height:0}
+.shell[data-view="detail"] .book-palette .book-choice-art{height:auto}
+.shell[data-view="detail"] .book-done{padding:10px}
+.shell[data-view="detail"] .book-done>.book-img,.shell[data-view="detail"] .book-gallery{max-width:min(100%,var(--play-art))}
+.shell[data-view="detail"] .finish-panel .tile-picture{width:min(100%,var(--play-art),200px)}
+.shell[data-view="detail"] .trace-paper{height:clamp(115px,calc(100dvh - 370px),465px);margin-top:5px}
+.shell[data-view="detail"] .trace-panel .field{margin:4px 0}
+.shell[data-view="detail"] .trace-picture-choice .paper-object{height:clamp(35px,8dvh,78px)}
+.shell[data-view="detail"] .voice-controls p{margin:4px 0}
+.shell[data-view="detail"] .voice-controls{gap:5px}
+.shell[data-view="detail"] .breath-stage{height:clamp(125px,calc(100dvh - 325px),380px)}
+.shell[data-view="detail"] .quiz-note{margin:4px 0;min-height:1.2em}
+.shell[data-view="detail"] :is(.answer-grid,.choice-words,.choice-compare .visual-row){margin-top:5px;margin-bottom:5px}
+.shell[data-view="detail"] .choice-word .choice-picture{max-height:clamp(62px,17dvh,116px)}
+@media(max-height:620px){
+ .pick-art{width:clamp(43px,12dvh,68px)}
+ .shell[data-view="detail"] .book-page{gap:3px}
+ .shell[data-view="detail"] .book-response{padding:3px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .shell[data-view="detail"] .story-stage:not(:has(.answer-grid,.choice-words)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:9px}
+ .shell[data-view="detail"] .story-stage>.lesson-picture{grid-area:1/1/span 3/2}
+ .shell[data-view="detail"] .story-stage>.lesson-picture~*{grid-column:2}
+}
+.pick-art>.story-image{position:absolute;top:50%;left:0;transform:translateY(-50%);aspect-ratio:1}
+.pick-art>.story-image-wide{aspect-ratio:3/2}.pick-art>.story-image-landscape{aspect-ratio:4/3}
+.shell[data-view="detail"] .story-illustration{width:min(100%,calc(var(--play-art) * .84));margin-bottom:6px}
+.shell[data-view="detail"] .story-illustration:has(.story-image-wide){width:min(100%,calc(var(--play-art) * 1.21))}
+.shell[data-view="detail"] .story-illustration:has(.story-image-landscape){width:min(100%,calc(var(--play-art) * 1.1))}
+.shell[data-view="detail"] :is(.pose-stage,.pose-stage.wash-scene){height:clamp(105px,calc(100dvh - 333px),455px)}
+.shell[data-view="detail"] .story-stage:has(.echo-card){--play-art:clamp(120px,calc(100dvh - 405px),490px)}
+.shell[data-view="detail"] .book-drawing{grid-template-columns:minmax(64px, .65fr) minmax(0,2.4fr);gap:6px}
+.shell[data-view="detail"] .book-inspiration{display:grid;padding:4px;align-items:center;justify-items:center;min-width:0}
+.shell[data-view="detail"] .book-inspiration :is(.book-img,.leaf-scene,.paper-token,.paper-object,.story-image){width:clamp(42px,11dvh,96px);max-width:100%}
+.shell[data-view="detail"] .book-inspiration figcaption{padding:2px;font-size:.76rem}
+.shell[data-view="detail"] .book-family-note{margin-top:0;padding-top:0}
+.shell[data-view="detail"] .trace-panel .trace-paper{height:clamp(100px,calc(100dvh - 478px),380px)}
+.shell[data-view="detail"] .trace-picture-options :is(.book-img,.leaf-scene,.story-image,.nur-illustration,.paper-token,.paper-object){width:clamp(33px,7dvh,56px);height:auto}
+.shell[data-view="detail"] .trace-panel .voice-controls{display:flex;align-items:center;gap:8px}
+.shell[data-view="detail"] .voice-controls button{flex:none}
+.shell[data-view="detail"] .book-response :is(.leaf-scene,.story-image,.paper-object){width:clamp(44px,9dvh,92px)}
+.shell[data-view="detail"] .book-clue :is(.leaf-scene,.story-image,.paper-object){width:clamp(48px,10dvh,100px)}
+.shell[data-view="detail"] .leaf-experiment .leaf-scene{width:clamp(110px,25dvh,240px)}
+.shell[data-view="detail"] .visual-row.replay-clue :is(.leaf-scene,.paper-object,.story-image){width:clamp(75px,18dvh,180px)}
+.shell[data-view="detail"] .book-page .book-choices:not(.book-palette) .book-choice-art>.story-image{width:min(100%,calc(var(--choice-art) * 1.33))}
+.shell[data-view="detail"] :is(.count-board,.shape-board,.word-picture,.dual-plates){min-height:0;padding:6px}
+.shell[data-view="detail"] .shape-board .leaf-shape{width:clamp(45px,11dvh,105px)}
+.shell[data-view="detail"] .shape-board .leaf-shape>*{width:100%}
+.shell[data-view="detail"] .story-picture{max-height:var(--play-art)}
+@media (max-height:760px){
+ .shell[data-view="detail"] .book-choice{padding-block:4px}
+ .shell[data-view="detail"] .book-palette .book-choice{min-height:48px}
+ .shell[data-view="detail"] .book-response{padding:4px}
+ .shell[data-view="detail"] .book-transcript summary{min-height:35px}
+ .shell[data-view="detail"] .book-family-toggle.quiet{min-height:40px}
+ .shell[data-view="detail"] .book-clue .nur-figures{padding:2px;margin:0}
+}
+@media (orientation:landscape) and (max-height:620px){
+ .shell[data-view="detail"]{--play-art:clamp(102px,calc(100dvh - 170px),360px)}
+ .shell[data-view="detail"] .story-stage:has(.echo-card){--play-art:clamp(102px,calc(100dvh - 170px),360px)}
+ .shell[data-view="detail"] .story-stage:has(.story-illustration)>.story-illustration{grid-area:1/1/span 3/2}
+ .shell[data-view="detail"] .story-stage:has(.story-illustration)>.story-illustration~*{grid-column:2}
+ .shell[data-view="detail"] .studio-panel:has(.pose-stage,.breath-stage,.story-canvas){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 9px;align-items:center}
+ .shell[data-view="detail"] .studio-panel>:is(.pose-stage,.breath-stage,.story-canvas){grid-area:1/1/span 4/2;height:var(--play-art)}
+ .shell[data-view="detail"] .studio-panel>:is(.pose-stage,.breath-stage,.story-canvas) img{max-height:100%}
+ .shell[data-view="detail"] .studio-panel:has(.pose-stage,.breath-stage,.story-canvas)>:not(.pose-stage,.breath-stage,.story-canvas){grid-column:2}
+ .shell[data-view="detail"] .book-page{grid-template-columns:1fr 1fr;gap:3px 9px}
+ .shell[data-view="detail"] .book-page>*{grid-column:1/-1}
+ .shell[data-view="detail"] .book-page:has(.book-clue,.book-drawing,.nur-experiment)>.book-choices{grid-column:2;grid-row:2/span 2}
+ .shell[data-view="detail"] .book-page>:is(.book-clue,.book-drawing,.nur-experiment){grid-column:1;grid-row:2/span 2}
+ .shell[data-view="detail"] .book-page:has(.book-drawing) .book-palette{align-self:center}
+ .shell[data-view="detail"] .book-transcript{justify-self:center}
+ .shell[data-view="detail"] .book-play-head{padding-block:2px}
+}
+/* Keep action bars above the dock on shorter screens, without shrinking targets. */
+@media(max-height:760px){
+ .shell[data-view="detail"]{--play-art:clamp(105px,calc(100dvh - 400px),420px)}
+ .shell[data-view="detail"] .story-stage:has(.echo-card){--play-art:clamp(102px,calc(100dvh - 430px),410px)}
+ .shell[data-view="detail"] .breath-stage{height:clamp(112px,calc(100dvh - 385px),372px)}
+ .shell[data-view="detail"] .book-paint-play .nur-paint{height:clamp(85px,calc(100dvh - 530px),220px)}
+ .shell[data-view="detail"] .book-palette .nur-swatch{width:28px;height:28px}
+ .shell[data-view="detail"] .market{padding:7px;gap:4px 8px}
+ .shell[data-view="detail"] .order-ticket{padding:4px;gap:5px}
+ .shell[data-view="detail"] .orchard-block p{margin:3px 0;font-size:.8rem}
+ .shell[data-view="detail"] .orchard-source{padding:3px;gap:3px}
+ .shell[data-view="detail"] .drop-basket{min-height:95px}
+}
+@media(orientation:landscape) and (max-height:760px){
+ .shell[data-view="detail"] .story-stage:has(.story-illustration,.lesson-picture){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;column-gap:12px}
+ .shell[data-view="detail"] .story-stage>:is(.story-illustration,.lesson-picture){grid-area:1/1/span 3/2}
+ .shell[data-view="detail"] .story-stage:has(.story-illustration,.lesson-picture)>:is(.lesson-heading,.echo-card,.buttons){grid-column:2}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .shell[data-view="detail"]{grid-template-columns:auto 1fr auto;padding-bottom:10px}
+ .shell[data-view="detail"]>header{grid-column:3}
+ .shell[data-view="detail"]>.mode-tabs{position:static;transform:none;grid-column:2;grid-row:1;margin:0 auto 5px;width:min(100%,330px);padding:0;border:0;box-shadow:none;background:none}
+ .shell[data-view="detail"]>.mode-tabs button{min-height:44px}
+ .shell[data-view="detail"] .finish-panel .tile-picture{width:70px}
+ .shell[data-view="detail"] .finish-panel{display:grid;grid-template-columns:80px 1fr;gap:5px;align-items:center}
+ .shell[data-view="detail"] .finish-panel .tile-picture{grid-area:1/1/span 3/2}
+ .shell[data-view="detail"] .finish-panel>:not(.tile-picture){grid-column:2;margin-block:3px}
+ .shell[data-view="detail"] .studio-panel .sound-pad{height:82px}
+ .shell[data-view="detail"] .studio-panel .pad-picture{width:48px}
+ .shell[data-view="detail"] .sound-pads{padding:5px}
+ .shell[data-view="detail"] :is(.activity-detail,.studio-panel,.finish-panel,.trace-panel){padding:5px}
+ .shell[data-view="detail"] .lesson-heading{margin:1px 0 3px}
+ .shell[data-view="detail"] .math-stage:not(:has(.market)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px;align-items:center}
+ .shell[data-view="detail"] .math-stage .lesson-heading{grid-column:1/-1}
+ .shell[data-view="detail"] .math-stage .choice-compare{grid-column:1/-1}
+ .shell[data-view="detail"] .math-stage .quiz-note{margin:0}
+ .shell[data-view="detail"] :is(.choice-tap,.answer-grid .quiet){min-height:44px;padding:3px}
+ .shell[data-view="detail"] :is(.count-board,.shape-board,.dual-plates){gap:3px}
+ .shell[data-view="detail"] .choice-compare .dual-plates{padding:3px}
+ .shell[data-view="detail"] .choice-compare{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+ .shell[data-view="detail"] .order-ticket{grid-column:auto}
+ .shell[data-view="detail"] .market{grid-template-columns:auto 1fr 1fr}
+ .shell[data-view="detail"] .orchard-source{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shell[data-view="detail"] .trace-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+ .shell[data-view="detail"] .trace-paper{grid-area:1/2/span 4/3}
+ .shell[data-view="detail"] .trace-panel>*:not(.trace-paper){grid-column:1}
+ .shell[data-view="detail"] .trace-panel .trace-paper{height:clamp(112px,calc(100dvh - 127px),327px)}
+ .shell[data-view="detail"] .book-done>.book-img,.shell[data-view="detail"] .book-gallery{max-width:120px}
+}
+@media(max-height:760px) and (min-height:531px){
+ .shell[data-view="detail"] :is(.pose-stage,.pose-stage.wash-scene){height:clamp(105px,calc(100dvh - 362px),455px)}
+ .shell[data-view="detail"] .book-paint-play .book-page .book-family-note{justify-self:start}
+ .shell[data-view="detail"] .book-paint-play .nur-paint{height:clamp(78px,calc(100dvh - 565px),240px)}
+ .shell[data-view="detail"] .book-paint-play .book-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));width:min(100%,440px);margin-inline:auto;gap:4px}
+ .shell[data-view="detail"] .book-paint-play .book-palette .book-choice{min-width:0;padding-inline:1px}
+ .shell[data-view="detail"] .book-paint-play .book-choice-label{font-size:.74rem}
+ .shell[data-view="detail"] .book-paint-play .book-inspiration :is(.book-img,.leaf-scene,.story-image,.paper-object){width:clamp(36px,8dvh,74px)}
+ .shell[data-view="detail"] .finish-panel .tile-picture{max-width:130px}
+ .shell[data-view="detail"] .activity-detail button{min-height:44px}
+ .shell[data-view="detail"] .market .drop-basket{min-height:85px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .shell:is([data-view="group"],[data-view="shelf"]){padding-top:5px}
+ .shell:is([data-view="group"],[data-view="shelf"])>header .brand small{display:none}
+ .shell:is([data-view="group"],[data-view="shelf"])>#childNav{margin:5px 0 7px}
+ .shell:is([data-view="group"],[data-view="shelf"]) .pick-screen{gap:6px}
+ .shell:is([data-view="group"],[data-view="shelf"]) .pick-screen h1{font-size:1.35rem}
+ .shell[data-view="detail"] .book-page:has(.book-response)>.book-response{display:none}
+ .shell[data-view="detail"] .book-page:has(.nur-experiment) .leaf-experiment .leaf-scene{width:86px}
+ .shell[data-view="detail"] .book-family-note{justify-self:start}
+ .shell[data-view="detail"] .book-foot{flex-wrap:nowrap}
+ .shell[data-view="detail"] .book-choice-art{height:44px}
+ .shell[data-view="detail"] .book-palette .book-choice-art{height:auto}
+ .shell[data-view="detail"] .story-stage:has(.echo-card) .echo-card{padding:5px;margin:2px 0}
+ .shell[data-view="detail"] .story-stage:has(.echo-card) .lesson-heading h2{font-size:1rem}
+ .shell[data-view="detail"] .market .orchard-block p{display:none}
+ .shell[data-view="detail"] .market .orchard-source{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shell[data-view="detail"] .market-bottom{grid-column:1/-1}
+ .shell[data-view="detail"] .drop-basket{min-height:80px}
+ .shell[data-view="detail"] .sound-pad .pad-picture{width:50px}
+ .shell[data-view="detail"] .book-page .book-choices .book-choice-art>.leaf-scene{max-height:44px}
+ .shell[data-view="detail"] .story-stage:has(.choice-words){display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;align-items:center}
+ .shell[data-view="detail"] .story-stage:has(.choice-words)>.choice-words{grid-column:2;grid-row:1/span 3;width:100%;margin:0}
+ .shell[data-view="detail"] .story-stage:has(.choice-words)>:not(.choice-words){grid-column:1}
+ .shell[data-view="detail"] .choice-words .choice-word :is(.leaf-scene,.paper-object,.book-img,.story-image){width:52px}
+}
+@media (max-height:760px){
+ .shell[data-activity="art-picture-stage"] .book-response :is(.leaf-scene,.story-image,.paper-object,.book-img){width:clamp(33px,6dvh,53px);height:auto}
+ .shell[data-activity="art-picture-stage"] .book-page:has(.book-clue) .book-response{grid-row:2;grid-column:1;justify-self:end;align-self:center;z-index:1;margin-right:12px;padding:3px}
+ .shell[data-activity="art-picture-stage"] .book-clue{grid-row:2;grid-column:1}.shell[data-activity="art-picture-stage"] .book-clue .nur-figures{min-height:0}
+}
+@media (orientation:landscape) and (max-height:530px){
+ .shell[data-view="detail"] .book-page:has(.nur-order,.book-demo-wrap){grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}
+ .shell[data-view="detail"] .book-page:has(.nur-order,.book-demo-wrap)>.book-choices{grid-column:2;grid-row:2/span 2}
+ .shell[data-view="detail"] .book-page:has(.nur-order,.book-demo-wrap)>:is(.nur-order,.book-demo-wrap){grid-column:1;grid-row:auto}
+ .shell[data-view="detail"] .book-page:has(.nur-order) .nur-order{margin:0}
+ .shell[data-view="detail"] .book-page .nur-figures{padding:0;margin:0}
+ .shell[data-view="detail"] .book-page .book-choice{min-height:46px}
+ .shell[data-view="detail"] .leaf-social .book-choice{max-width:125px}
+ .shell[data-view="detail"] .book-next{min-height:44px}
+ .shell[data-view="detail"] .book-family-note{border:0}
+ .shell[data-view="detail"] .book-foot{padding:1px 0}
+ .shell[data-view="detail"] .market{padding:5px}
+ .shell[data-view="detail"] .market-bottom{grid-column:2/-1}
+ .shell[data-view="detail"] .order-ticket{grid-area:1/1/span 2/2}
+ .shell[data-view="detail"] .market~.buttons{margin-top:1px}
+ .shell[data-view="detail"] .book-page:has(.leaf-experiment) .nur-experiment{width:min(100%,244px)}
+}

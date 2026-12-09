@@ -20,7 +20,7 @@ const currentWord=()=>mode()==='voice'?spoken:word;
 function trace(){
  const isVoice=mode()==='voice';
  const options=isVoice?'<div class="voice-controls">'+b('말하기','speak','','primary')+'<p id="voiceNote" class="muted small" role="status">기기 내 음성 인식을 쓸 수 없으면, 입력칸에서 아이패드 키보드의 마이크를 눌러 말해 보세요.</p></div>':'<div class="buttons presets trace-picture-options" aria-label="따라 쓸 낱말 고르기">'+[['나무','tree'],['바다','wave'],['사과','apple'],['하늘','sky']].map(([w,pic])=>'<button type="button" class="quiet trace-picture-choice" aria-pressed="'+(word===w)+'" data-action="choose" data-id="'+w+'">'+(objectPicture(pic)||paperSvg(pic))+'<span>'+w+'</span></button>').join('')+'</div>';
- return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
+ return '<h1 class="section-title">'+(isVoice?'말하고 쓰기':'글씨 연습')+'</h1><section class="panel trace-panel">'+listen()+options+'<label class="field">'+(isVoice?'말한 낱말':'따라 쓸 글자')+'<input id="word" maxlength="12" value="'+esc(currentWord())+'" autocomplete="off" spellcheck="false" placeholder="'+(isVoice?'예: 사과':'예: 나무')+'"></label><div class="trace-paper"><span class="guide">'+esc(currentWord())+'</span><canvas aria-label="따라 쓰기 연습판"></canvas></div><div class="buttons">'+b('다시 쓰기','wipe')+'</div></section>'
 }
 function say(){
  const field=$('#word'), msg=$('#voiceNote'), R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -73,7 +73,8 @@ function draw(){
  }
  $('#childNav').hidden=!inChild||page==='menu';
  view.closest?.('.shell')?.setAttribute('data-view',page);
- const shelfBack=$('#backShelf');if(shelfBack)shelfBack.hidden=page!=='group'||!HOME_SECTIONS[1].groups.includes(chosenGroup);
+ const shelfBack=$('#backShelf');if(shelfBack)shelfBack.hidden=page!=='group'||!(chosenGroup==='favorite'||HOME_SECTIONS[1].groups.includes(chosenGroup));
+ view.closest?.('.shell')?.setAttribute('data-activity',page==='detail'?(getCurrent()?.id||''):'');
  if(page==='detail')lastChildActivity=getCurrent()?.id||lastChildActivity;
  const editsOpen=page==='parent'&&$('#sticker-edits')?.open;
  view.innerHTML=({menu:catalogHome,shelf:shelfView,group:listView,detail:detailView,album:albumView,parent,videos:videoView})[page]();
@@ -117,7 +118,7 @@ view.addEventListener('click',e=>{
  const {action:a,id}=btn.dataset;
  if(a==='home-section'&&page==='menu'){
   const section=HOME_SECTIONS.find(s=>s.id===id);if(!section)return;
-  chosenShelf=section.id;
+  chosenShelf=section.id;shelfPage=activityPage=0;
   if(section.groups.length===1){chosenGroup=section.groups[0];go('group')}else go('shelf');
   return;
  }
