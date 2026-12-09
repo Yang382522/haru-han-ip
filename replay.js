@@ -7,9 +7,10 @@ const replayObjects=[
  ['깃발','triangle','#be776d','#ecc9a0','flag'],['텐트 앞','triangle','#839365','#f0d195','tent'],['삼각 지붕','triangle','#a87160','#f2c6a5','roof'],['샌드위치','triangle','#c48d4e','#efe1a3','toast'],['연의 세모 조각','triangle','#7d8ea4','#e8cc99','kite'],['삼각 악기','triangle','#ba9862','#f4d594','music'],
  ['창문','square','#6d99a1','#d0e6d7','window'],['네모 쿠션','square','#ab7966','#efd1af','cushion'],['손수건','square','#79937a','#e1dca8','cloth'],['네모 블록','square','#a588b7','#eccce0','block'],['타일','square','#789793','#b9d5ca','tile'],['네모 선물 상자','square','#b57870','#eed1a5','gift']
 ];
-function replayObjectArt(o){
+function replayObjectArt(o,edge=false){
  const [name,type,main,light,kind]=o;
  const shapes={circle:'<circle cx="80" cy="73" r="43"/>',triangle:'<path d="M80 26l50 88H30Z"/>',square:'<rect x="39" y="32" width="82" height="82" rx="4"/>'};
+ const outline=shapes[type].replace('/>',' pathLength="100"/>');
  const detail={
   wheel:'<circle cx="80" cy="73" r="25"/><path d="M80 48v50m-25-25h50m-43-18 36 36m0-36L62 91"/><circle cx="80" cy="73" r="7" fill="'+light+'"/>',
   plate:'<circle cx="80" cy="73" r="32"/><circle cx="80" cy="73" r="27" opacity=".42"/>',
@@ -30,7 +31,7 @@ function replayObjectArt(o){
   tile:'<rect x="48" y="41" width="64" height="64" rx="2" fill="'+light+'"/><path d="M80 47l26 26-26 26-26-26Z" fill="'+main+'"/><circle cx="80" cy="73" r="9" fill="'+light+'"/>',
   gift:'<path d="M39 65h82v15H39Z M73 32h14v82H73Z" fill="'+light+'" stroke="none"/><path d="M80 42q-29-6-15-15 11-6 15 15 3-21 15-15 14 9-15 15Z" fill="'+light+'"/>'
  }[kind];
- return '<svg class="replay-obj" viewBox="0 0 160 147" role="img" aria-label="'+esc(name)+'"><rect x="4" y="3" width="152" height="137" rx="20" fill="#f4ebd9"/><ellipse cx="80" cy="122" rx="55" ry="7" fill="#ac8965" opacity=".24"/><g fill="'+main+'" stroke="#674f45" stroke-width="3.3">'+shapes[type]+'</g><g fill="none" stroke="#674f45" stroke-width="2.6">'+detail+'</g></svg>';
+ return '<svg class="replay-obj" viewBox="0 0 160 147" role="img" aria-label="'+esc(name)+'"><rect x="4" y="3" width="152" height="137" rx="20" fill="#f8efdb"/><ellipse cx="80" cy="122" rx="55" ry="7" fill="#ac8965" opacity=".24"/><g fill="'+main+'" stroke="#674f45" stroke-width="3.3">'+shapes[type]+'</g><g fill="none" stroke="#674f45" stroke-width="2.6">'+detail+'</g>'+(edge?'<g class="paper-edge" fill="none" stroke="#f5edc9" stroke-width="5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="0">'+outline+'</g>':'')+'</svg>';
 }
 function replayShuffle(list){
  const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
@@ -157,7 +158,7 @@ function replayCount(a){if(!replayPools[a.id])return 0;return new Set(replayPool
 function replayLineList(){return [...new Set([...Object.values(replayVoice),...replayOrderVoice.slice(1),'들은 말을 한 번 더 들어 봐요.','그림을 찾았어요!','이야기를 먼저 한 일부터 다시 들어봐요.','그림이 이야기 순서로 모였어요.','상자와 토끼가 있는 자리를 살펴봐요.','상자와 토끼의 자리를 찾았어요.',...Object.values(nuriPools).flat(2).map(r=>r.say)])]}
 function replayToken(key){
  const item=replayTokens.find(x=>x[0]===key);
- return !item||key==='apple'?apple:'<span class="count-token-symbol" aria-hidden="true">'+item[2]+'</span>';
+ return !item||key==='apple'?apple:paperSvg({tangerine:'orange'}[key]||key);
 }
 function replayApple(key){
  const t={gold:['#d7ac46','#efd077','#b98727'],green:['#7c9b55','#abbb67','#577c4b']}[key];

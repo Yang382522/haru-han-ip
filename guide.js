@@ -5,7 +5,7 @@ const COVER={
  count:'count',give:'give',compare:'compare',shape:'shape',pattern:'pattern',
  story:'story',sounds:'story',trace:'trace',voice:'voice',emotion:'emotion',turn:'friends',help:'help',calm:'calm',hello:'hello',cross:'cross',playground:'playground',lost:'lost',hot:'hot',pool:'pool-cover'
 };
-const picture=(id,alt='')=>'<img src="'+(id?.startsWith('data:image/')?id:'./'+(id==='pool'?'pool-dino.webp':'art-'+id+'.webp'))+'" alt="'+esc(alt)+'" draggable="false">';
+const picture=(id,alt='')=>(typeof bookCover==='function'&&bookCover(id,alt))||'<img src="'+(id?.startsWith('data:image/')?id:'./'+(id==='pool'?'pool-dino.webp':'art-'+id+'.webp'))+'" alt="'+esc(alt)+'" draggable="false">';
 const dinoLines=[
  ['안녕, 나는 초록이야! 물가에서는 꼭 보호자 바로 옆에 있어요. 나를 따라 말해 볼까? 물가에서는 보호자 옆에 있어요.', '물가에서는 보호자 옆에 있어요.'],
  ['물에 들어가기 전에 보호자에게 물어봐요. 같이 들어가도 돼요? 자, 이번에는 네 차례!', '같이 들어가도 돼요?'],

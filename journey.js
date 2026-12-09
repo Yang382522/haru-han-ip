@@ -17,7 +17,8 @@ function chip(s){return pill(s)}
 function startPanel(title,sub,label='오늘은'){return '<section class="hero section-hero"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></section>'}
 function catalogHome(){
  const all=items(), active=all.filter(isOn);
- return '<section class="landing"><div class="landing-copy"><div class="eyebrow">하루를 그림처럼</div><h1>오늘, 뭐 해볼까?</h1><p>초록이와 우리 집 하루를 시작해요.</p></div>'+picture('story')+'</section><div class="shelf-heading"><h2>놀이 고르기</h2></div><div class="menu-grid">'+GROUPS.filter(g=>active.some(a=>a.group===g.id)).map((g,index)=>{
+ const spotlight=['nature-float','art-sky-ink','shape'].map(id=>active.find(a=>a.id===id)).find(Boolean);
+ return '<section class="landing"><div class="landing-copy"><div class="eyebrow">하루를 그림처럼</div><h1>오늘, 뭐 해볼까?</h1><p>초록이와 우리 집 하루를 시작해요.</p>'+(spotlight?'<button class="landing-play primary" type="button" data-action="activity" data-id="'+esc(spotlight.id)+'">'+esc(bookTitle(spotlight))+bookArrow+'</button>':'')+'</div>'+(bookCover('book-home')||picture('story'))+'</section><div class="shelf-heading"><h2>놀이 고르기</h2></div><div class="menu-grid">'+GROUPS.filter(g=>active.some(a=>a.group===g.id)).map((g,index)=>{
   return '<button class="menu-card illustrated tone-'+g.tone+'" data-action="group" data-id="'+g.id+'">'+picture(COVER[g.id])+'<span class="card-copy"><strong>'+esc(g.name)+'</strong><small>'+esc(g.sub)+'</small></span><span class="card-arrow" aria-hidden="true">›</span></button>'
  }).join('')+'</div>'+(active.length?'':'<section class="panel"><p>보이는 활동이 없어요. 보호자 모드에서 활동을 골라 주세요.</p></section>')+
  albumButton();
@@ -27,7 +28,7 @@ function listView(){
  const available=items().filter(a=>a.group===g.id&&isOn(a));
  return '<section class="shelf-banner tone-'+g.tone+'"><div class="eyebrow">활동 고르기</div><h1>'+esc(g.name)+'</h1><p>'+esc(g.sub)+'</p></section><div class="activity-grid">'+available.map(a=>{
   const current=statusOf(a), badge=current==='pending'?'보호자 확인 중':current?'오늘 했어요':isReward(a)?'스티커 1장':a.together?'보호자와 함께':'';
-  return '<button class="activity-card illustrated tone-'+g.tone+'" data-action="activity" data-id="'+esc(a.id)+'">'+(COVER[a.id]?picture(COVER[a.id]):'<div class="motif" aria-hidden="true">'+(a.group==='safety'?'✦':'❧')+'</div>')+'<span class="card-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(a.intro)+'</small>'+(badge?chip(badge):replayCount(a)?chip('매번 다른 문제'):'')+'</span></button>'
+  return '<button class="activity-card illustrated tone-'+g.tone+'" data-action="activity" data-id="'+esc(a.id)+'">'+(COVER[a.id]?picture(COVER[a.id]):'<div class="motif" aria-hidden="true">'+(a.group==='safety'?'✦':'❧')+'</div>')+'<span class="card-copy"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro)+'</small>'+(badge?chip(badge):replayCount(a)?chip('매번 다른 문제'):'')+'</span></button>'
  }).join('')+'</div>';
 }
 function getCurrent(){const a=byId(chosenId);return a&&replayActive?.id===a.id?{...a,rounds:replayActive.rounds}:a}
@@ -53,7 +54,7 @@ function illustratedStep(a,n){
 }
 function travelPrompt(){
  const a=getCurrent();
- if(a)readLine(a.kind==='curriculum'?nurseryPrompt(a):isStudio(a)?studioSay(a):voiceLine(a,cursor));
+ if(a)readLine(a.kind==='curriculum'?(bookCue(a,nurseryCurrent(a),nurseryAt)||soundText[7]):isStudio(a)?studioSay(a):voiceLine(a,cursor));
 }
 function detailView(){
  const a=getCurrent();if(!a||!isOn(a))return listView();
@@ -62,13 +63,13 @@ function detailView(){
  if(a.kind==='trace'||a.kind==='voice')return trace(a.kind);
  const isQuiz=a.kind==='quiz', length=(isQuiz?a.rounds:a.steps).length, done=cursor>=length;
  const supervision=a.together?'<div class="supervision">'+chip('보호자와 함께')+'<details><summary>보호자 안내</summary><p>'+esc(a.coaching)+'</p></details></div>':'';
- const title='<div class="topline detail-head"><h1>'+esc(a.title)+'</h1>'+chip(done?'완료':(cursor+1)+' / '+length)+'</div><p class="muted detail-intro">'+esc(a.intro)+'</p>'+supervision;
+ const title='<div class="topline detail-head"><h1>'+esc(a.title)+'</h1>'+(isQuiz&&a.group==='math'&&!done?bookProgress(cursor,length):chip(done?'완료':(cursor+1)+' / '+length))+'</div><p class="muted detail-intro">'+esc(a.intro)+'</p>'+supervision;
  if(done)return title+'<section class="panel finish-panel">'+art('leaf')+'<h2>끝까지 해봤어요</h2>'+ready(a)+'<div class="buttons">'+b('한 번 더','restart',a.id,'quiet')+b('다른 활동 고르기','back-group',a.group,'quiet')+'</div></section>';
  let content='';
  if(isQuiz){
   const current=a.rounds[cursor], servingGame=current.visual.startsWith('plate:');
   const controls=servingGame?'':answers(current);
-  content='<div class="lesson-heading"><h2>'+esc(current.prompt)+'</h2>'+listen()+'</div>'+visual(current.visual)+controls+'<p class="quiz-note" role="status">'+esc(feedback||' ')+'</p>'+
+  content='<div class="lesson-heading"><h2>'+esc(current.prompt)+'</h2>'+(a.group==='math'?bookListen():listen())+'</div>'+visual(current.visual)+controls+'<p class="quiz-note" role="status">'+esc(feedback||' ')+'</p>'+
   (answered?'<div class="buttons">'+b(cursor===length-1?'마치기':'다음 문제','forward','','primary')+'</div>':'');
  }else{
   content=illustratedStep(a,cursor)+'<div class="lesson-heading"><h2 class="child-step">'+esc(a.steps[cursor])+'</h2>'+listen(a.id==='pool'?'초록이 말 듣기':'다시 듣기')+'</div>'+(a.id==='pool'?dinoPanel(cursor):'')+'<div class="buttons">'+(cursor?b('이전','previous-step','','quiet'):'')+(cursor===length-1?b('다 했어요','finish-steps',a.id,'primary'):b('다음','forward','','primary'))+'</div>';
@@ -102,7 +103,7 @@ function visual(v){
  if(t==='plate')return basket(Number(p[0]),p[1]);
  if(t==='compare')return '<div class="visual-row dual-plates"><div class="compare-tray" aria-label="왼쪽 '+p[0]+'개">'+fruits(p[0],false,p[2])+'</div><div class="compare-tray" aria-label="오른쪽 '+p[1]+'개">'+fruits(p[1],false,p[2])+'</div></div>';
  if(t==='words'){const x={butterfly:'🦋',apple:'🍎',grapes:'🍇',wind:'🍃'};return '<div class="visual-row word-picture">'+p.map(i=>'<span aria-hidden="true">'+x[i]+'</span>').join('')+'</div>'}
- if(t==='object')return '<div class="visual-row replay-clue">'+replayObjectArt(replayObjects[Number(p[0])])+'</div>';
+ if(t==='object')return '<div class="visual-row replay-clue">'+replayObjectArt(replayObjects[Number(p[0])],answered||!!feedback)+'</div>';
  if(t==='outline')return '<div class="visual-row shape-board">'+shapeArt(p[0])+'</div>';
  if(t==='named-shape')return '<div class="visual-row replay-clue replay-spoken" aria-hidden="true">◖ ♪</div>';
  const shapes=t==='shapes'?['circle','triangle','square']:[...p,'?'];
@@ -187,8 +188,8 @@ function parentPreview(a){
 }
 function catalogRows(){
  const g=gi(parentGroup)||GROUPS[0], totals=items().filter(a=>a.group===g.id), n=totals.filter(isOn).length;
- const query=libraryFilter.trim().toLocaleLowerCase('ko'), matches=totals.filter(a=>[a.title,a.intro,curriculumAreas[a.group],a.topic||curriculumTopics[a.group]].some(x=>String(x??'').toLocaleLowerCase('ko').includes(query)));
- return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(a.title)+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(a.title)+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
+ const query=libraryFilter.trim().toLocaleLowerCase('ko'), matches=totals.filter(a=>[a.title,bookTitle(a),a.intro,curriculumAreas[a.group],a.topic||curriculumTopics[a.group]].some(x=>String(x??'').toLocaleLowerCase('ko').includes(query)));
+ return '<p class="muted admin-catalog-count">'+esc(g.name)+' · '+n+' / '+totals.length+'개 표시'+(query?' · 검색 '+matches.length+'개':'')+'</p><div class="admin-cards">'+matches.map(a=>'<article class="settings-row admin-activity"><button type="button" class="admin-cover-button" aria-label="'+esc(bookTitle(a))+' 미리보기" aria-expanded="false" aria-controls="admin-preview-'+esc(a.id)+'" data-admin-preview="'+esc(a.id)+'">'+parentCover(a)+'<span class="admin-cover-label">화면 보기</span></button><div class="admin-card-info"><strong>'+esc(bookTitle(a))+'</strong><small>'+esc(a.intro||a.coaching)+'</small>'+(a.legacy?'':'<span class="admin-nuri-tag">'+esc(curriculumAreas[a.group]+' · '+(a.topic||curriculumTopics[a.group]))+'</span>')+'</div><div class="toggles"><label title="아이 화면에 표시"><input type="checkbox" data-pref="show" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 표시" '+(isOn(a)?'checked':'')+'> 표시</label>'+(a.group==='habits'?'<label title="보호자 확인 후 스티커 지급"><input type="checkbox" data-pref="sticker" data-id="'+esc(a.id)+'" aria-label="'+esc(a.title)+' 스티커" '+(isReward(a)?'checked':'')+'> 스티커</label>':'')+'</div><div id="admin-preview-'+esc(a.id)+'" class="admin-preview" hidden></div></article>').join('')+'</div>'+(matches.length?'':'<p class="muted">검색과 맞는 활동이 없어요.</p>');
 }
 function catalogSetup(){
  const g=gi(parentGroup)||GROUPS[0], all=items();
