@@ -6,7 +6,7 @@ const day=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFul
 const uid=()=>crypto.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
 const fresh=()=>JSON.parse(JSON.stringify(initial));
 let model=fresh();try{const src=localStorage.getItem(key);if(src)model=validate(JSON.parse(src))}catch{announce('저장된 기록을 불러오지 못했어요. 보호자 모드에서 백업을 복원할 수 있어요.')}
-let page='menu', step={}, word='나무', spoken='', voiceRun=null;
+let page='menu', childPage='menu', lastChildActivity='', step={}, word='나무', spoken='', voiceRun=null;
 function announce(s){$('#notice').textContent=s}
 function logFor(d=day()){return model.days[d]??={}}
 function earned(){return Object.values(model.days).reduce((a,d)=>a+Object.values(d).filter(s=>s==='sticker').length,0)}
@@ -66,9 +66,14 @@ function initSoundControl(){
 function draw(){
  $('#soundControl').innerHTML=muteButton();initSoundControl();
  document.querySelectorAll('nav button').forEach(x=>x.dataset.page===page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
- $('#parentBtn').textContent=page==='parent'?'아이 화면':'보호자 모드';
+ const inChild=page!=='parent'&&page!=='videos';
+ for(const [id,active] of [['#childTab',inChild],['#parentBtn',page==='parent'],['#videoTab',page==='videos']]){
+  const tab=$(id);if(active)tab?.setAttribute?.('aria-current','page');else tab?.removeAttribute?.('aria-current');
+ }
+ $('#childNav').hidden=!inChild;
+ if(page==='detail')lastChildActivity=getCurrent()?.id||lastChildActivity;
  const editsOpen=page==='parent'&&$('#sticker-edits')?.open;
- view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent})[page]();
+ view.innerHTML=({menu:catalogHome,group:listView,detail:detailView,album:albumView,parent,videos:videoView})[page]();
  $('#backGroup').hidden=page!=='detail';
  if(page==='detail'){if(['trace','voice'].includes(mode()))traceInit();basketInit();if(mode()==='curriculum')curriculumInit()}
  if(page==='parent'){catalogInit();if(editsOpen)$('#sticker-edits').open=true;}
@@ -95,11 +100,22 @@ function focusViewHeading(){
 function go(p){sceneNavigationStop();nurseryCancel();stopDino();if(voiceRun){try{voiceRun.abort()}catch{}voiceRun=null}page=p;announce('');draw();window.scrollTo(0,0);focusViewHeading()}
 $('#backGroup').onclick=()=>go('group');
 document.querySelector('nav').onclick=e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page)};
-$('#parentBtn').onclick=()=>go(page==='parent'?'menu':'parent');
+function switchMode(p){
+ if(page!=='parent'&&page!=='videos')childPage=page;
+ if(page!==p)go(p);
+}
+$('#childTab').onclick=()=>switchMode(page==='parent'||page==='videos'?childPage:page);
+$('#parentBtn').onclick=()=>switchMode('parent');
+$('#videoTab').onclick=()=>switchMode('videos');
 view.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;
  const {action:a,id}=btn.dataset;
  if(a==='home-section'&&page==='menu'){const section=HOME_SECTIONS.find(s=>s.id===id);const head=section&&document.getElementById('home-title-'+section.id);if(head){head.focus({preventScroll:true});const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;head.closest('section').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}return}
+ if(a==='video-jump'&&page==='videos'){
+  const t=document.getElementById('videos-title-'+id);
+  if(t){t.focus({preventScroll:true});t.closest('section')?.scrollIntoView({block:'start'})}
+  return;
+ }
  if(onJourney(a,id))return;
  if(a==='speak'&&mode()==='voice'){stopDino();say();return}
  if(a==='choose'&&mode()==='trace'){word=id;draw();readLine(id);return}
